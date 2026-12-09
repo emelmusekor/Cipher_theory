@@ -2281,3 +2281,20 @@ body.modal-open {
   box-shadow: 0 14px 28px rgba(255, 208, 117, 0.12);
   background: rgba(255, 208, 117, 0.08);
 }
+
+@media (max-width: 980px) {
+  .focus-grid,
+  .lab-grid,
+  .enigma-grid,
+  .architecture-grid,
+  .insight-grid,
+  .triple-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.insight-card p,
+.result-block p,
+.mono-output {
+  overflow-wrap: anywhere;
+}

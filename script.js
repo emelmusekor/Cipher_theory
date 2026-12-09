@@ -194,6 +194,13 @@ function setText(target, text) {
   }
 }
 
+function toggleElementClass(target, className, force) {
+  const element = resolveTarget(target);
+  if (element) {
+    element.classList.toggle(className, Boolean(force));
+  }
+}
+
 function summarizePlugboard(text) {
   const normalized = safeUpper(text).trim();
   return normalized ? normalized.split(/\s+/).join(", ") : "없음";
