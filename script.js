@@ -108,11 +108,12 @@ const vnPresets = {
 10: DATA 0`,
   },
   countdown: {
-    code: `0: OUT 8
-1: SUB 9
-2: STORE 8
-3: JZ 6
-4: JUMP 0
+    code: `0: LOAD 8
+1: OUT 8
+2: SUB 9
+3: STORE 8
+4: JZ 6
+5: JUMP 1
 6: HALT
 8: DATA 3
 9: DATA 1`,
@@ -145,6 +146,7 @@ const vnState = {
   phase: "fetch",
   halted: false,
   log: [],
+  out: [],
   highlight: ["memory", "control"],
   fetchedCell: null,
   decodedCell: null,
@@ -784,12 +786,22 @@ function indexToWindow(index) {
   return `${indexToChar(left)}${indexToChar(middle)}${indexToChar(right)}`;
 }
 
-function decodeSegmentWithWindow(segment, order, window) {
-  return runEnigma(segment, {
-    order,
-    positions: window.split(""),
-    plugboard: "",
-  }).output;
+function windowGivesCrib(machine, segment, crib, index) {
+  const [left, middle, right] = machine.rotors;
+  left.position = Math.floor(index / 676);
+  middle.position = Math.floor((index % 676) / 26);
+  right.position = index % 26;
+  for (let i = 0; i < segment.length; i += 1) {
+    stepEnigmaRotors(machine.rotors);
+    let c = charToIndex(segment[i]);
+    c = rotorForward(rotorForward(rotorForward(c, right), middle), left);
+    c = charToIndex(reflectorB[c]);
+    c = rotorBackward(rotorBackward(rotorBackward(c, left), middle), right);
+    if (c !== charToIndex(crib[i])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function searchCrib(ciphertext, crib, order) {
@@ -800,9 +812,8 @@ function searchCrib(ciphertext, crib, order) {
   }
 
   const totalOffsets = cleanCipher.length - cleanCrib.length + 1;
-  const maxChecks = 2500000;
-  const maxOffsets = Math.max(1, Math.floor(maxChecks / (17576 * cleanCrib.length)));
-  const offsetLimit = Math.min(totalOffsets, maxOffsets);
+  const offsetLimit = Math.min(totalOffsets, 60);
+  const machine = createEnigmaMachine(order, ["A", "A", "A"], "").machine;
   const alignments = [];
 
   for (let offset = 0; offset < offsetLimit; offset += 1) {
@@ -821,7 +832,7 @@ function searchCrib(ciphertext, crib, order) {
     const candidates = [];
     for (let index = 0; index < 17576; index += 1) {
       const window = indexToWindow(index);
-      if (decodeSegmentWithWindow(segment, order, window) === cleanCrib) {
+      if (windowGivesCrib(machine, segment, cleanCrib, index)) {
         candidates.push(window);
         if (candidates.length >= 8) {
           break;
@@ -832,7 +843,7 @@ function searchCrib(ciphertext, crib, order) {
       offset,
       segment,
       status: candidates.length ? "candidate" : "none",
-      note: candidates.length ? `${candidates.length}개 이상의 후보 발견` : "후보 없음",
+      note: candidates.length ? `후보 ${candidates.length}개${candidates.length >= 8 ? " 이상" : ""}` : "후보 없음",
       candidates,
     });
   }
@@ -976,6 +987,7 @@ function resetVnState(programText) {
   vnState.phase = "fetch";
   vnState.halted = false;
   vnState.log = ["프로그램 적재 완료"];
+  vnState.out = [];
   vnState.highlight = ["memory", "control"];
   vnState.fetchedCell = null;
   vnState.decodedCell = null;
@@ -1009,7 +1021,9 @@ function pushVnLog(message) {
 
 function vnNextPhase() {
   if (vnState.halted) {
-    pushVnLog("컴퓨터가 이미 정지했습니다.");
+    if (vnState.log[0] !== "컴퓨터가 이미 정지했습니다.") {
+      pushVnLog("컴퓨터가 이미 정지했습니다.");
+    }
     return;
   }
 
@@ -1086,11 +1100,13 @@ function vnNextPhase() {
       case "OUT": {
         const outValue = dataAt(instruction.operand);
         highlight = ["memory", "output"];
+        vnState.out.push(outValue);
         pushVnLog(`출력값: ${outValue}`);
         break;
       }
       case "OUTACC":
         highlight = ["output", "alu"];
+        vnState.out.push(vnState.acc);
         pushVnLog(`출력값: ${vnState.acc}`);
         break;
       case "HALT":
@@ -1147,7 +1163,7 @@ function renderVn() {
   setText("#vn-acc", String(vnState.acc));
   setText("#vn-ir", vnState.ir);
   setText("#vn-phase-name", vnState.phase);
-  setText("#vn-output", vnState.log.join(" | "));
+  setText("#vn-output", `${vnState.out.length ? `화면에 나온 값: ${vnState.out.slice(-20).join(", ")} | ` : ""}${vnState.log.join(" | ")}`);
 
   document.querySelectorAll(".arch-box").forEach((box) => {
     box.classList.toggle("active", vnState.highlight.includes(box.dataset.unit));
@@ -1436,7 +1452,7 @@ function updateTmHardware() {
 }
 
 function updateComputerHardware() {
-  const lastLog = vnState.log.length ? vnState.log[vnState.log.length - 1] : "ready";
+  const lastLog = vnState.log.length ? vnState.log[0] : "ready";
   setText("#computer-hw-input", vnState.phase === "fetch" ? "read" : "stdin");
   setText("#computer-hw-memory", `PC ${vnState.pc}`);
   setText("#computer-hw-control", String(vnState.phase).toUpperCase());
@@ -1653,6 +1669,18 @@ function attachModalEvents() {
 }
 
 function attachEvents() {
+  document.querySelectorAll("[data-reuse]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const [from, to] = button.dataset.reuse.split(" ");
+      const text = document.getElementById(from).textContent;
+      if (!/^[^ㄱ-힣]*[A-Z]/.test(text)) {
+        return;
+      }
+      const input = document.getElementById(to);
+      input.value = text;
+      input.dispatchEvent(new Event("input"));
+    });
+  });
   document.querySelector("#scytale-encode").addEventListener("click", () => updateScytale("encode"));
   document.querySelector("#scytale-decode").addEventListener("click", () => updateScytale("decode"));
   document.querySelector("#scytale-example").addEventListener("click", () => {
@@ -1768,9 +1796,9 @@ function attachEvents() {
     renderVn();
   });
   document.querySelector("#vn-cycle").addEventListener("click", () => {
-    for (let step = 0; step < 3 && !vnState.halted; step += 1) {
+    do {
       vnNextPhase();
-    }
+    } while (!vnState.halted && vnState.phase !== "fetch");
     renderVn();
   });
   document.querySelector("#vn-reset").addEventListener("click", () => {

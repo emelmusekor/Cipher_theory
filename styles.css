@@ -2298,3 +2298,9 @@ body.modal-open {
 .mono-output {
   overflow-wrap: anywhere;
 }
+
+.lab-section { scroll-margin-top: 84px; }
+@media (max-width: 680px) {
+  .section-nav { flex-wrap: nowrap; overflow-x: auto; border-radius: 18px; padding: 8px 10px; gap: 4px; }
+  .section-nav a { width: auto; flex: none; padding: 10px 12px; }
+}
