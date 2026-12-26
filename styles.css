@@ -540,7 +540,7 @@ textarea {
 
 .pair-card small {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -2303,4 +2303,10 @@ body.modal-open {
 @media (max-width: 680px) {
   .section-nav { flex-wrap: nowrap; overflow-x: auto; border-radius: 18px; padding: 8px 10px; gap: 4px; }
   .section-nav a { width: auto; flex: none; padding: 10px 12px; }
+}
+
+@media print {
+  body { background: #fff !important; }
+  nav, .lab-panel button, button { display: none !important; }
+  section, .card, figure { break-inside: avoid; box-shadow: none !important; }
 }
