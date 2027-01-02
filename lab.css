@@ -88,7 +88,7 @@ h3.sub { margin:0 0 8px; font-size:18px; }
 .ruler { display:grid; grid-template-columns:repeat(26,minmax(0,1fr)); gap:1px; margin-bottom:8px; }
 .ruler span { display:grid; text-align:center; font:700 15px var(--mono); }
 .ruler i { font-style:normal; background:var(--paper); padding:3px 0; } .ruler i + i { background:var(--dark); color:#fff; }
-.ruler .on i { background:#e2503f; color:#fff; }
+.ruler .on i { background:#c93a2a; color:#fff; }
 #vgrid { display:flex; flex-wrap:wrap; gap:3px; }
 #vgrid .vcol { display:grid; gap:2px; padding:3px; min-width:32px; border:2px solid transparent; background:#ece8dc; font:700 17px var(--mono); }
 #vgrid .vcol.head { font:700 13px/26px var(--sans); background:none; padding:3px 6px 3px 0; }
