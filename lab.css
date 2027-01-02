@@ -95,7 +95,7 @@ h3.sub { margin:0 0 8px; font-size:18px; }
 #vgrid .vcol span:nth-child(2) { color:#8a5a00; } #vgrid .vcol.head span:nth-child(2) { color:var(--ink); }
 #vgrid .vcol[aria-pressed="true"] { border-color:#e2503f; background:#fff; }
 
-/* 애니그마 */
+/* 에니그마 */
 #enigma .stage { background:var(--dark); color:#f2eee3; border-color:var(--dark); }
 .enigma-box { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:18px; }
 .rotors { display:flex; justify-content:center; gap:14px; }
@@ -162,7 +162,7 @@ h3.sub { margin:0 0 8px; font-size:18px; }
   #lamps > div, #keys > div { gap:3px; }
 }
 
-/* 애니그마를 한 화면에 */
+/* 에니그마를 한 화면에 */
 #enigma .rotor { display:grid; grid-template-columns:44px 56px 44px; gap:4px; width:auto; }
 #enigma .rotor > label:first-child { grid-column:1 / -1; display:flex; align-items:center; gap:6px; white-space:nowrap; }
 #enigma .rotor > label:first-of-type select { flex:1; }
