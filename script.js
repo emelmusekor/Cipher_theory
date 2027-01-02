@@ -1296,8 +1296,8 @@ function animateCaesar(input, effectiveShift, reasonText) {
     renderAlphabetRail("#caesar-rail-plain", topRail, activeColumn);
     renderAlphabetRail("#caesar-rail-shifted", bottomRail, activeColumn);
     renderPairStream("#caesar-pairs", pairs, index);
-    const sign = effectiveShift >= 0 ? "+" : "";
-    setText("#caesar-visual-caption", `${reasonText}: ${pair.input} -> ${pair.output} (shift ${sign}${effectiveShift})`);
+    const moved = effectiveShift === 0 ? "그대로" : `${Math.abs(effectiveShift)}칸 ${effectiveShift > 0 ? "뒤" : "앞"} 글자`;
+    setText("#caesar-visual-caption", `${reasonText}: ${pair.input} → ${pair.output} (${moved})`);
   });
 }
 

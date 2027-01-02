@@ -210,3 +210,12 @@ h3.sub { margin:0 0 8px; font-size:18px; }
   #enigma .rotor > label:first-child { display:flex; flex-direction:column; gap:2px; }
   .lab-section #keys button { aspect-ratio:auto; height:44px; border-radius:22px; }
 }
+@media (max-width:480px){
+  #bombe .row.center { flex-wrap:nowrap; gap:8px; }
+  #bombe .row.center .button.big { min-width:0; padding-left:12px; padding-right:12px; font-size:16px; white-space:nowrap; }
+  #offset-now { min-width:0; flex:1; }
+}
+.visual-modal .cell.done { background:#c4e4cd; border-color:#7fb993; }
+.visual-modal .cell.empty { color:#8a97a8; }
+.visual-modal .pair-card small { color:#434c55; }
+.visual-modal .pair-card .arrow { color:#8f3b25; }
