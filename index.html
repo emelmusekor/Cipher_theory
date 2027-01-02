@@ -5,16 +5,16 @@
 <script>/* 파일 하나를 못 받으면 한 번만 스스로 다시 연다 */addEventListener('error',function(e){var t=e.target,k='re:'+location.pathname;if(!t||!(t.tagName==='SCRIPT'||(t.rel==='stylesheet'&&t.href.indexOf(location.origin)===0))||performance.now()>2e4)return;try{if(Date.now()-(+sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());setTimeout(function(){location.reload()},900)}catch(_){}},true)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>암호의 역사와 컴퓨터의 탄생</title>
-  <meta name="description" content="스키테일, 시저, 비제네르, 애니그마, 봄브, 튜링 머신을 직접 실험하며 암호의 역사와 컴퓨터의 탄생을 배웁니다.">
+  <meta name="description" content="스키테일, 시저, 비제네르, 에니그마, 봄브, 튜링 머신을 직접 실험하며 암호의 역사와 컴퓨터의 탄생을 배웁니다.">
   <meta property="og:title" content="암호의 역사와 컴퓨터의 탄생">
-  <meta property="og:description" content="스키테일, 시저, 비제네르, 애니그마, 봄브, 튜링 머신을 직접 실험하며 암호의 역사와 컴퓨터의 탄생을 배웁니다.">
+  <meta property="og:description" content="스키테일, 시저, 비제네르, 에니그마, 봄브, 튜링 머신을 직접 실험하며 암호의 역사와 컴퓨터의 탄생을 배웁니다.">
   <meta property="og:image" content="https://emelmusekor.github.io/shots/cipher-theory.webp">
   <meta property="og:url" content="https://emelmusekor.github.io/Cipher_theory/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318263a'/%3E%3Ccircle cx='12' cy='16' r='5' fill='none' stroke='%23ffd88a' stroke-width='3'/%3E%3Cpath d='M17 16h10M23 16v5M27 16v4' stroke='%23ffd88a' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=0102">
-  <link rel="stylesheet" href="lab.css?v=0102">
-  <script src="script.js?v=0102" defer></script>
-  <script src="lab.js?v=0102" defer></script>
+  <link rel="stylesheet" href="styles.css?v=0102b">
+  <link rel="stylesheet" href="lab.css?v=0102b">
+  <script src="script.js?v=0102b" defer></script>
+  <script src="lab.js?v=0102b" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -28,7 +28,7 @@
       <a href="#scytale">스키테일</a>
       <a href="#caesar">시저</a>
       <a href="#vigenere">비제네르</a>
-      <a href="#enigma">애니그마</a>
+      <a href="#enigma">에니그마</a>
       <a href="#bombe">봄브</a>
       <a href="#turing-machine">튜링 머신</a>
       <a href="#computer-io">CPU와 입출력</a>
@@ -287,7 +287,7 @@
 </section>
 
       <section id="enigma" class="lab-section">
-<h2>애니그마 <small>같은 글자도 설정과 회전에 따라 다른 글자로 바뀐다</small></h2>
+<h2>에니그마 <small>같은 글자도 설정과 회전에 따라 다른 글자로 바뀐다</small></h2>
 <div class="stage">
 <div class="enigma-box"><div class="machine"><div class="rotors"><div class="rotor"><label>왼쪽 로터
           <select id="enigma-left-rotor">
@@ -329,7 +329,7 @@
       
       <label for="enigma-input">입력 문자열</label>
       <textarea id="enigma-input" rows="4">ENIGMA HELPS TEACH WHY COMPUTERS WERE BUILT</textarea>
-      <p class="helper-text">많은 온라인 애니그마 시뮬레이터처럼 이 수업용 시뮬레이터도 로터 순서, 시작 위치(창), 플러그보드 쌍을 바꾸며 실험할 수 있습니다. 먼저 A 한 글자만 넣고, 이어서 A를 두 번 넣어 결과가 왜 달라지는지 관찰해 보세요.</p>
+      <p class="helper-text">많은 온라인 에니그마 시뮬레이터처럼 이 수업용 시뮬레이터도 로터 순서, 시작 위치(창), 플러그보드 쌍을 바꾸며 실험할 수 있습니다. 먼저 A 한 글자만 넣고, 이어서 A를 두 번 넣어 결과가 왜 달라지는지 관찰해 보세요.</p>
       <div class="triple-grid">
         <article class="compare-card">
           <strong>로터 I~V</strong>
@@ -375,10 +375,10 @@
       </div>
       <p id="enigma-message" class="helper-text"></p>
     </div>
-<details class="about"><summary>원리와 실물 알아보기</summary><p>애니그마는 키보드, 플러그보드, 세 개의 로터, 반사판, 램프판으로 이루어진 전기-기계식 암호기였습니다.
-      많은 온라인 애니그마 시뮬레이터처럼 이 페이지도 로터 순서, 시작 위치, 플러그보드 쌍을 바꾸어 실험할 수 있게 만들었습니다.
+<details class="about"><summary>원리와 실물 알아보기</summary><p>에니그마는 키보드, 플러그보드, 세 개의 로터, 반사판, 램프판으로 이루어진 전기-기계식 암호기였습니다.
+      많은 온라인 에니그마 시뮬레이터처럼 이 페이지도 로터 순서, 시작 위치, 플러그보드 쌍을 바꾸어 실험할 수 있게 만들었습니다.
       핵심은 "배선이 다른 부품을 어떤 순서로 꽂았는가"와 "지금 부품이 어느 각도에 놓여 있는가"입니다.</p>
-      <h3>애니그마를 처음 볼 때 꼭 알아둘 말</h3>
+      <h3>에니그마를 처음 볼 때 꼭 알아둘 말</h3>
       <div class="component-strip vertical-strip">
         <div class="component-card"><span>입력</span><strong>Keyboard</strong></div>
         <div class="component-card"><span>배선 교환</span><strong>Plugboard</strong></div>
@@ -411,10 +411,10 @@
       <div class="popup-cta-block">
         <h3>장치 시각화는 크게 보기</h3>
         <p class="helper-text">로터의 회전과 전류 경로는 팝업에서 크게 관찰하세요.</p>
-        <button class="button secondary visual-open" type="button" data-open-modal="modal-enigma">애니그마 시각화 열기</button>
+        <button class="button secondary visual-open" type="button" data-open-modal="modal-enigma">에니그마 시각화 열기</button>
       </div>
       <div class="concept-callout warning">
-        <strong>중요:</strong> 실제 애니그마 해독에 쓰인 것은 추상적 튜링 머신 자체가 아니라,
+        <strong>중요:</strong> 실제 에니그마 해독에 쓰인 것은 추상적 튜링 머신 자체가 아니라,
         튜링이 설계에 기여한 <em>봄브(Bombe)</em>라는 탐색 기계였습니다.
       </div>
     </details>
@@ -505,7 +505,7 @@
           <p>크립을 암호문 밑에 한 칸씩 옮겨 놓으며 비교합니다. <code>offset 3</code>은 세 칸 옮겨 겹쳐 보았다는 뜻입니다.</p>
         </div>
         <div class="compare-card">
-          <strong>3. 애니그마는 글자를 자기 자신으로 보내지 못한다</strong>
+          <strong>3. 에니그마는 글자를 자기 자신으로 보내지 못한다</strong>
           <p>겹쳐 놓았을 때 같은 칸에서 <code>W</code>와 <code>W</code>처럼 같은 글자가 만나면 그 정렬은 즉시 모순입니다. 봄브는 이런 모순을 빠르게 찾아 버렸습니다.</p>
         </div>
         <div class="compare-card">
@@ -581,9 +581,9 @@
         <p id="tm-log" class="helper-text"></p>
       </div>
     </div>
-<details class="about"><summary>원리와 실물 알아보기</summary><p>튜링 머신은 실제 애니그마를 돌린 기계라기보다, 계산이라는 생각을 가장 단순하게 보여 주는 모형입니다.
+<details class="about"><summary>원리와 실물 알아보기</summary><p>튜링 머신은 실제 에니그마를 돌린 기계라기보다, 계산이라는 생각을 가장 단순하게 보여 주는 모형입니다.
       긴 테이프를 읽고, 현재 상태를 기억하고, 규칙표에 따라 쓰고 움직입니다.
-      여기서는 애니그마 해독에서 중요했던 "같은 글자 금지" 생각을 아주 작은 계산 절차로 체험합니다.</p>
+      여기서는 에니그마 해독에서 중요했던 "같은 글자 금지" 생각을 아주 작은 계산 절차로 체험합니다.</p>
       <h3>튜링 머신을 처음 볼 때 필요한 네 가지</h3>
       <div class="detail-stack">
         <div class="compare-card">
@@ -603,7 +603,7 @@
           <p>튜링 머신은 똑똑하게 생각하지 않습니다. 오직 규칙표만 보고 쓰기, 이동, 다음 상태를 고릅니다.</p>
         </div>
         <div class="compare-card">
-          <strong>5. 여기서는 애니그마 해독의 한 규칙을 작은 계산으로 본다</strong>
+          <strong>5. 여기서는 에니그마 해독의 한 규칙을 작은 계산으로 본다</strong>
           <p><code>A#A</code>처럼 같은 글자가 같은 위치에 만나면 모순이라는 규칙을, 튜링 머신이 어떻게 절차적으로 검사하는지 체험합니다.</p>
         </div>
       </div>
@@ -613,8 +613,8 @@
         <button class="button secondary visual-open" type="button" data-open-modal="modal-tm">튜링 머신 시각화 열기</button>
       </div>
       <div class="concept-callout warning">
-        <strong>정리:</strong> "튜링 머신으로 애니그마를 직접 돌렸다"기보다,
-        애니그마 해독에 필요한 규칙 검사가 어떻게 절차로 표현될 수 있는지를 튜링 머신으로 체험한다고 이해하면 정확합니다.
+        <strong>정리:</strong> "튜링 머신으로 에니그마를 직접 돌렸다"기보다,
+        에니그마 해독에 필요한 규칙 검사가 어떻게 절차로 표현될 수 있는지를 튜링 머신으로 체험한다고 이해하면 정확합니다.
       </div>
     </details>
 </section>
@@ -710,7 +710,7 @@
     <div class="visual-modal-dialog">
       <button class="visual-modal-close" type="button" data-close-modal>닫기</button>
       <div class="visual-modal-header">
-        <h2>애니그마 시각화</h2>
+        <h2>에니그마 시각화</h2>
         <p>입력 글자가 플러그보드, 세 로터, 반사판을 지나며 왜 다른 글자로 바뀌는지 단계별로 관찰합니다.</p>
       </div>
       <div class="machine-card machine-card-dark machine-card-wide modal-machine-card">

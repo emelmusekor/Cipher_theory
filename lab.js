@@ -210,7 +210,7 @@ function initVigenere() {
   drawVigenere();
 }
 
-/* 애니그마: 자판을 누르면 램프가 켜짐 */
+/* 에니그마: 자판을 누르면 램프가 켜짐 */
 const QWERTZ = ["QWERTZUIO", "ASDFGHJK", "PYXCVBNML"];
 let typed = "";
 function drawEnigma() {
@@ -276,7 +276,7 @@ function drawSlide() {
   v.className = clash(offset) ? "bad" : "good";
   if (clash(offset)) {
     const i = [...crib].findIndex((c, n) => c === cipher[offset + n]);
-    v.textContent = `위와 아래 칸에 똑같은 글자가 있어요(${crib[i]}). 애니그마는 글자를 자기 자신으로 바꾸지 못하므로 이 자리는 버립니다.`;
+    v.textContent = `위와 아래 칸에 똑같은 글자가 있어요(${crib[i]}). 에니그마는 글자를 자기 자신으로 바꾸지 못하므로 이 자리는 버립니다.`;
   } else if (!found) v.textContent = "같은 글자가 만난 칸이 없어요. 탐색 실행을 누르면 맞는 창 위치를 찾아봅니다.";
   else v.textContent = found.candidates.length ? `같은 글자가 만난 칸이 없고, 맞는 창 위치 후보는 ${found.candidates.join(", ")}입니다.` : "같은 글자가 만난 칸은 없지만, 맞는 창 위치가 없어요.";
 }
