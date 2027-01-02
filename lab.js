@@ -4,8 +4,6 @@ const qa = (s) => [...document.querySelectorAll(s)];
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
-// L, M, N, R은 받침 있는 소리(엘, 엠, 엔, 알)라서 조사가 달라집니다.
-const josa = (c, closed, open) => c + ("LMNR".includes(c) ? closed : open);
 let bombeCache = null;
 const plainSearch = searchCrib;
 searchCrib = (c, w, order) => { const r = plainSearch(c, w, order); bombeCache = { ...r, order: order.join() }; return r; };
@@ -261,24 +259,29 @@ function drawSlide() {
   const crib = onlyLetters(q("#bombe-crib").value);
   const max = cipher.length - crib.length;
   const box = q("#slide");
-  if (!cipher || !crib || max < 0) { box.innerHTML = ""; q("#verdict").textContent = "암호문과, 그보다 짧은 추정 단어를 영문으로 넣어 주세요."; q("#offset-now").textContent = ""; return; }
+  if (!cipher || !crib || max < 0) { box.innerHTML = ""; q("#bombe").classList.add("before"); q("#verdict").textContent = "암호문과, 그보다 짧은 낱말을 영문으로 넣어 주세요."; q("#offset-now").textContent = ""; return; }
   offset = Math.min(Math.max(offset, 0), max);
   const clash = (o) => [...crib].some((c, i) => c === cipher[o + i]);
   const fresh = bombeCache && bombeCache.cleanCipher === cipher && bombeCache.cleanCrib === crib && bombeCache.order === bombeOrder();
   const found = fresh ? bombeCache.alignments[offset] : null;
+  const same = new Set(bombeOrder().split(",")).size < 3;
+  q("#bombe").classList.toggle("before", !fresh);
+  const kind = (o) => (clash(o) ? "bad" : !fresh || !bombeCache.alignments[o] ? "todo" : bombeCache.alignments[o].candidates.length ? "good" : "none");
+  const kindName = { bad: "같은 글자가 만나 버린 자리", todo: "아직 찾아보지 않은 자리", good: "맞는 창 위치를 찾은 자리", none: "맞는 창 위치가 없는 자리" };
   const cells = (f) => [...cipher].map((_, i) => f(i)).join("");
-  box.innerHTML = `<div class="tracks"><div class="track" style="--n:${cipher.length}">${cells((i) => `<span class="${i >= offset && i < offset + crib.length && crib[i - offset] === cipher[i] ? "clash" : ""}">${cipher[i]}</span>`)}</div><div class="track crib" style="--n:${cipher.length}">${cells((i) => { const c = crib[i - offset]; return c ? `<span class="in ${c === cipher[i] ? "clash" : ""}">${c}</span>` : "<span></span>"; })}</div></div><div class="pips">${Array.from({ length: max + 1 }, (_, o) => `<button type="button" data-o="${o}" class="${clash(o) ? "bad" : "good"}" aria-pressed="${o === offset}" aria-label="${o}칸 옮긴 자리, ${clash(o) ? "탈락" : "통과"}">${o}</button>`).join("")}</div>`;
+  box.innerHTML = `<div class="tracks"><div class="track" style="--n:${cipher.length}">${cells((i) => `<span class="${i >= offset && i < offset + crib.length && crib[i - offset] === cipher[i] ? "clash" : ""}">${cipher[i]}</span>`)}</div><div class="track crib" style="--n:${cipher.length}">${cells((i) => { const c = crib[i - offset]; return c ? `<span class="in ${c === cipher[i] ? "clash" : ""}">${c}</span>` : "<span></span>"; })}</div></div><div class="pips">${Array.from({ length: max + 1 }, (_, o) => `<button type="button" data-o="${o}" class="${kind(o)}" aria-pressed="${o === offset}" aria-label="${o}칸 옮김, ${kindName[kind(o)]}">${o}</button>`).join("")}</div>`;
   const tracks = box.firstElementChild;
   const at = tracks.firstElementChild.children[offset];
   tracks.scrollLeft = at.offsetLeft - tracks.firstElementChild.offsetLeft - 20;
   q("#offset-now").textContent = `${offset}칸 옮김`;
   const v = q("#verdict");
-  v.className = clash(offset) ? "bad" : "good";
+  v.className = kind(offset);
   if (clash(offset)) {
     const i = [...crib].findIndex((c, n) => c === cipher[offset + n]);
     v.textContent = `위와 아래 칸에 똑같은 글자가 있어요(${crib[i]}). 에니그마는 글자를 자기 자신으로 바꾸지 못하므로 이 자리는 버립니다.`;
-  } else if (!found) v.textContent = "같은 글자가 만난 칸이 없어요. 탐색 실행을 누르면 맞는 창 위치를 찾아봅니다.";
-  else v.textContent = found.candidates.length ? `같은 글자가 만난 칸이 없고, 맞는 창 위치 후보는 ${found.candidates.join(", ")}입니다.` : "같은 글자가 만난 칸은 없지만, 맞는 창 위치가 없어요.";
+  } else if (same) v.textContent = "세 로터를 서로 다른 것으로 골라 주세요.";
+  else if (!found) v.textContent = "같은 글자가 만난 칸이 없어요. 탐색 실행을 누르면 맞는 창 위치를 찾아봅니다.";
+  else v.textContent = found.candidates.length ? `맞는 창 위치를 찾았어요. ${found.candidates.join(", ")}에서 시작하면 ${josa(crib, "이", "가")} ${ro(found.segment)} 바뀝니다.` : "같은 글자가 만난 칸은 없어요. 그런데 창 위치를 모두 넣어 봐도 맞는 것이 없어요.";
 }
 function initBombe() {
   const go = (o) => { offset = o; drawSlide(); };
@@ -291,21 +294,32 @@ function initBombe() {
   box.addEventListener("pointermove", (e) => { if (drag) { const o = drag.o + Math.round((e.clientX - drag.x) / drag.w); if (o !== offset) go(o); } });
   box.addEventListener("pointerup", () => { drag = null; });
   ["#bombe-ciphertext", "#bombe-crib", "#bombe-left-rotor", "#bombe-middle-rotor", "#bombe-right-rotor"].forEach((s) => q(s).addEventListener("input", drawSlide));
-  ["#bombe-run", "#bombe-example"].forEach((s) => q(s).addEventListener("click", drawSlide));
+  // 탐색을 마치면 맞는 창 위치를 찾은 자리로 옮겨 보여 줍니다.
+  ["#bombe-run", "#bombe-example"].forEach((s) => q(s).addEventListener("click", () => {
+    const hit = bombeCache ? bombeCache.alignments.findIndex((a) => a.candidates.length) : -1;
+    if (hit >= 0) offset = hit;
+    drawSlide();
+  }));
+  bombeCache = null; // 처음에는 직접 밀어 보고, 탐색 실행을 눌러야 결과가 나옵니다.
   drawSlide();
 }
 
 /* 튜링 머신: 테이프 칸을 눌러 바꾸고, 지금 쓰는 규칙 표시 */
-const sym = (s) => (s === "_" ? "빈칸" : s);
 function tmExtra() {
   const preset = currentTmPreset();
   const read = tmRead(tmState.head);
   const rule = tmState.halted ? null : preset.transitions[tmState.state]?.[read];
-  const way = { L: "왼쪽으로 한 칸 갑니다", R: "오른쪽으로 한 칸 갑니다", N: "그 자리에 있습니다" };
-  q("#tm-say").textContent = tmState.halted ? "기계가 멈췄어요. 리셋을 누르면 처음 테이프로 돌아갑니다."
-    : rule ? `상태 ${tmState.state}에서 ${sym(read)}를 읽으면: ${sym(rule.write)}를 쓰고, ${way[rule.move]}. 다음 상태는 ${rule.next}.`
-      : `상태 ${tmState.state}에서 ${sym(read)}를 읽는 규칙이 없어요. 한 단계를 누르면 멈춥니다.`;
-  qa("#tm-table .trace-row").forEach((row) => row.classList.toggle("now", !tmState.halted && row.children[0].textContent === tmState.state && row.children[1].textContent === read));
+  const say = () => {
+    const at = `'${tmState.state}' 상태에서 ${josa(symName(read), "을", "를")}`;
+    if (tmState.halted && tmState.state !== preset.accept) return `규칙에 없는 글자라서 기계가 멈췄습니다. 이 기계는 ${preset.reads}`;
+    if (tmState.halted && tmState.presetKey === "selfMapCheck") {
+      return [...tmState.tape.values()].includes("!") ? "기계가 멈췄습니다. !가 적혔으니 같은 글자가 만난 것이고, 이 자리는 버립니다." : "기계가 멈췄습니다. !가 없으니 두 글자가 서로 다릅니다. 이 자리는 버리지 않고 더 살펴봅니다.";
+    }
+    if (tmState.halted) return "기계가 멈췄습니다. 리셋을 누르면 처음 테이프로 돌아갑니다.";
+    return rule ? `${at} 읽으면 ${josa(symName(rule.write), "을", "를")} 쓰고 ${moveSay[rule.move]}. 다음 상태는 '${rule.next}'입니다.` : `${at} 읽는 규칙이 없습니다. 한 단계를 누르면 멈춥니다.`;
+  };
+  q("#tm-say").textContent = say();
+  qa("#tm-table .trace-row").forEach((row) => row.classList.toggle("now", !tmState.halted && row.children[0].textContent === tmState.state && row.children[1].textContent === symName(read)));
   qa("#tm-tape .tape-cell").forEach((c) => { c.setAttribute("role", "button"); c.tabIndex = 0; });
   const now = q("#tm-tape .tape-cell.active");
   const tape = q("#tm-tape");

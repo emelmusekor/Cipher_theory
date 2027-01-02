@@ -16,81 +16,96 @@ const rotorCatalog = {
 
 const reflectorB = "YRUHQSLDPXNGOKMIEBFZCWVJAT";
 
+// 글자를 소리 내어 읽을 때 받침이 있는지 봅니다. L, M, N, R은 엘, 엠, 엔, 알로 읽습니다.
+function endSound(text) {
+  const c = String(text).slice(-1);
+  if (!c) return 0;
+  if (c >= "가" && c <= "힣") return (c.charCodeAt(0) - 0xac00) % 28;
+  if ("LR178".includes(c)) return 8;
+  return "MN036#".includes(c) ? 1 : 0;
+}
+const josa = (text, closed, open) => text + (endSound(text) ? closed : open);
+const ro = (text) => text + ([0, 8].includes(endSound(text)) ? "로" : "으로");
+const symName = (s) => (s === "_" ? "빈칸" : s);
+const moveName = { L: "왼쪽", R: "오른쪽", N: "그대로" };
+const moveSay = { L: "왼쪽으로 한 칸 갑니다", R: "오른쪽으로 한 칸 갑니다", N: "그 자리에 있습니다" };
+const moveDid = { L: "왼쪽으로 한 칸 갔습니다", R: "오른쪽으로 한 칸 갔습니다", N: "자리를 옮기지 않았습니다" };
+
 const tmPresets = {
   selfMapCheck: {
-    name: "자기 자신 금지 검사",
-    description: "왼쪽 글자와 오른쪽 글자가 같으면 !를 남겨 모순을 표시합니다.",
+    description: "# 왼쪽 글자와 오른쪽 글자가 같으면 !를 적습니다.",
+    reads: "A#B처럼 A와 B 사이에 #을 적은 테이프만 읽을 수 있습니다.",
     tape: "A#A",
     blank: "_",
-    start: "readFirst",
-    accept: "done",
+    start: "첫 글자 읽기",
+    accept: "끝",
     transitions: {
-      readFirst: {
-        "A": { write: "A", move: "R", next: "rememberA" },
-        "B": { write: "B", move: "R", next: "rememberB" },
+      "첫 글자 읽기": {
+        "A": { write: "A", move: "R", next: "A 기억하기" },
+        "B": { write: "B", move: "R", next: "B 기억하기" },
       },
-      rememberA: {
-        "#": { write: "#", move: "R", next: "compareA" },
+      "A 기억하기": {
+        "#": { write: "#", move: "R", next: "A와 비교하기" },
       },
-      rememberB: {
-        "#": { write: "#", move: "R", next: "compareB" },
+      "B 기억하기": {
+        "#": { write: "#", move: "R", next: "B와 비교하기" },
       },
-      compareA: {
-        "A": { write: "!", move: "N", next: "done" },
-        "B": { write: "B", move: "N", next: "done" },
+      "A와 비교하기": {
+        "A": { write: "!", move: "N", next: "끝" },
+        "B": { write: "B", move: "N", next: "끝" },
       },
-      compareB: {
-        "A": { write: "A", move: "N", next: "done" },
-        "B": { write: "!", move: "N", next: "done" },
+      "B와 비교하기": {
+        "A": { write: "A", move: "N", next: "끝" },
+        "B": { write: "!", move: "N", next: "끝" },
       },
     },
   },
   unaryIncrement: {
-    name: "단항 +1",
-    description: "1의 개수 뒤에 1을 하나 더 붙입니다.",
+    description: "1이 이어진 끝에 1을 하나 더 붙입니다.",
+    reads: "1만 이어진 테이프를 읽을 수 있습니다.",
     tape: "111",
     blank: "_",
-    start: "scan",
-    accept: "halt",
+    start: "끝 찾기",
+    accept: "멈춤",
     transitions: {
-      scan: {
-        "1": { write: "1", move: "R", next: "scan" },
-        _: { write: "1", move: "N", next: "halt" },
+      "끝 찾기": {
+        "1": { write: "1", move: "R", next: "끝 찾기" },
+        _: { write: "1", move: "N", next: "멈춤" },
       },
     },
   },
   binaryIncrement: {
-    name: "이진수 +1",
-    description: "오른쪽 끝에서 올림을 전파합니다.",
+    description: "이진수에 1을 더합니다. 오른쪽 끝부터 더하고, 올림이 생기면 왼쪽 칸으로 넘깁니다.",
+    reads: "0과 1만 적은 테이프를 읽을 수 있습니다.",
     tape: "1011",
     blank: "_",
-    start: "scan",
-    accept: "halt",
+    start: "끝 찾기",
+    accept: "멈춤",
     transitions: {
-      scan: {
-        "0": { write: "0", move: "R", next: "scan" },
-        "1": { write: "1", move: "R", next: "scan" },
-        _: { write: "_", move: "L", next: "add" },
+      "끝 찾기": {
+        "0": { write: "0", move: "R", next: "끝 찾기" },
+        "1": { write: "1", move: "R", next: "끝 찾기" },
+        _: { write: "_", move: "L", next: "1 더하기" },
       },
-      add: {
-        "1": { write: "0", move: "L", next: "add" },
-        "0": { write: "1", move: "N", next: "halt" },
-        _: { write: "1", move: "N", next: "halt" },
+      "1 더하기": {
+        "1": { write: "0", move: "L", next: "1 더하기" },
+        "0": { write: "1", move: "N", next: "멈춤" },
+        _: { write: "1", move: "N", next: "멈춤" },
       },
     },
   },
   eraseToBlank: {
-    name: "모두 지우기",
-    description: "읽은 글자를 모두 공백으로 바꿉니다.",
+    description: "읽은 글자를 모두 빈칸으로 바꿉니다.",
+    reads: "0과 1만 적은 테이프를 읽을 수 있습니다.",
     tape: "110101",
     blank: "_",
-    start: "wipe",
-    accept: "halt",
+    start: "지우기",
+    accept: "멈춤",
     transitions: {
-      wipe: {
-        "0": { write: "_", move: "R", next: "wipe" },
-        "1": { write: "_", move: "R", next: "wipe" },
-        _: { write: "_", move: "N", next: "halt" },
+      "지우기": {
+        "0": { write: "_", move: "R", next: "지우기" },
+        "1": { write: "_", move: "R", next: "지우기" },
+        _: { write: "_", move: "N", next: "멈춤" },
       },
     },
   },
@@ -129,7 +144,7 @@ const tmState = {
   presetKey: "selfMapCheck",
   tape: new Map(),
   head: 0,
-  state: "readFirst",
+  state: "첫 글자 읽기",
   steps: 0,
   halted: false,
   log: "",
@@ -205,11 +220,12 @@ function toggleElementClass(target, className, force) {
 
 function summarizePlugboard(text) {
   const normalized = safeUpper(text).trim();
-  return normalized ? normalized.split(/\s+/).join(", ") : "없음";
+  return normalized ? normalized.split(/\s+/).join(", ") : "";
 }
 
 function summarizeEnigmaSettings(settings) {
-  return `로터 ${settings.order.join("-")}는 서로 다른 배선판 3개를 이 순서로 꽂았다는 뜻입니다. 창 ${settings.positions.join("")}는 세 로터의 출발 각도이고, 플러그보드 ${summarizePlugboard(settings.plugboard)}는 로터에 들어가기 전에 먼저 서로 바꿔 주는 글자 쌍입니다.`;
+  const plugs = summarizePlugboard(settings.plugboard);
+  return `로터 ${settings.order.join("-")}는 서로 다른 배선판 3개를 이 순서로 꽂았다는 뜻입니다. 창 ${josa(settings.positions.join(""), "은", "는")} 세 로터의 출발 각도입니다. ${plugs ? `플러그보드에 꽂은 ${plugs}의 글자는 로터에 들어가기 전에 서로 바뀝니다.` : "플러그보드에 꽂은 글자 쌍이 없어서 글자가 그대로 로터로 들어갑니다."}`;
 }
 
 function setStepCardActive(prefix, activeIndex, total) {
@@ -221,8 +237,8 @@ function setStepCardActive(prefix, activeIndex, total) {
 function renderEnigmaSteps(frame, settings) {
   if (!frame || !frame.path) {
     setText("#enigma-step-1-value", onlyLetters(document.querySelector("#enigma-input").value)[0] || "-");
-    setText("#enigma-step-2-value", summarizePlugboard(settings.plugboard));
-    setText("#enigma-step-3-value", settings.order.join(" -> "));
+    setText("#enigma-step-2-value", summarizePlugboard(settings.plugboard) || "없음");
+    setText("#enigma-step-3-value", settings.order.join(" → "));
     setText("#enigma-step-4-value", "REF");
     setText("#enigma-step-5-value", "-");
     setText("#enigma-step-1-text", "키보드에서 첫 글자가 들어오기를 기다립니다.");
@@ -236,51 +252,51 @@ function renderEnigmaSteps(frame, settings) {
   const swapped = frame.path.input !== frame.path.plug;
   setText("#enigma-step-1-value", frame.path.input);
   setText("#enigma-step-2-value", frame.path.plug);
-  setText("#enigma-step-3-value", `${frame.path.right} -> ${frame.path.middle} -> ${frame.path.left}`);
-  setText("#enigma-step-4-value", `${frame.path.reflector} -> ${frame.path.back}`);
+  setText("#enigma-step-3-value", `${frame.path.right} → ${frame.path.middle} → ${frame.path.left}`);
+  setText("#enigma-step-4-value", `${frame.path.reflector} → ${frame.path.back}`);
   setText("#enigma-step-5-value", frame.path.output);
   setText("#enigma-step-1-text", `${frame.before} 창 위치에서 ${frame.input} 키를 눌렀습니다.`);
-  setText("#enigma-step-2-text", swapped ? `${frame.path.input}가 플러그보드에서 ${frame.path.plug}(으)로 바뀌었습니다.` : `${frame.path.input}는 플러그보드에서 바뀌지 않았습니다.`);
-  setText("#enigma-step-3-text", `오른쪽, 가운데, 왼쪽 로터를 지나며 ${frame.path.right}, ${frame.path.middle}, ${frame.path.left}(으)로 계속 변했습니다.`);
-  setText("#enigma-step-4-text", `반사판에서 ${frame.path.reflector}(으)로 바뀐 뒤 되돌아오며 ${frame.path.back}가 되었습니다.`);
+  setText("#enigma-step-2-text", swapped ? `플러그보드에서 ${josa(frame.path.input, "이", "가")} ${ro(frame.path.plug)} 바뀌었습니다.` : `플러그보드에서 ${josa(frame.path.input, "은", "는")} 바뀌지 않았습니다.`);
+  setText("#enigma-step-3-text", `오른쪽, 가운데, 왼쪽 로터를 지나며 ${frame.path.right}, ${frame.path.middle}, ${ro(frame.path.left)} 계속 변했습니다.`);
+  setText("#enigma-step-4-text", `반사판에서 ${ro(frame.path.reflector)} 바뀐 뒤 되돌아오며 ${josa(frame.path.back, "이", "가")} 되었습니다.`);
   setText("#enigma-step-5-text", `마지막에 ${frame.path.output} 램프가 켜지고, 다음 창 위치는 ${frame.after}입니다.`);
   setStepCardActive("enigma-step", 5, 5);
 }
 
 function renderBombeSteps(result, focus) {
   setText("#bombe-step-1-value", result.cleanCrib || "-");
-  setText("#bombe-step-2-value", focus ? `offset ${focus.offset}` : "offset --");
+  setText("#bombe-step-2-value", focus ? `${focus.offset}칸 옮김` : "-");
   setText("#bombe-step-3-value", focus ? (focus.status === "impossible" ? "모순 발견" : "모순 없음") : "대기");
-  setText("#bombe-step-4-value", focus ? (focus.status === "impossible" ? "REJECT" : focus.status === "candidate" ? "KEEP" : "SCAN") : "-");
-  setText("#bombe-step-1-text", result.cleanCrib ? `원문 어딘가에 ${result.cleanCrib}가 있었을 것이라고 가정합니다.` : "먼저 추정 단어를 입력합니다.");
-  setText("#bombe-step-2-text", focus ? `${result.cleanCrib}를 암호문과 ${focus.offset}칸 어긋나게 겹쳐 보고 있습니다.` : "크립을 한 칸씩 옮겨 겹쳐 봅니다.");
-  setText("#bombe-step-3-text", focus ? (focus.status === "impossible" ? `${focus.segment}와 ${result.cleanCrib}를 겹쳤더니 같은 글자 금지 규칙에 어긋났습니다.` : `${focus.segment}와 ${result.cleanCrib}를 겹쳤지만 아직 즉시 모순은 보이지 않습니다.`) : "같은 글자가 같은 칸에서 만나면 즉시 탈락입니다.");
-  setText("#bombe-step-4-text", focus ? (focus.status === "impossible" ? "이 정렬은 버립니다." : "이 정렬은 아직 살아남아 더 검사할 가치가 있습니다.") : "판정 결과가 여기에 표시됩니다.");
+  setText("#bombe-step-4-value", focus ? (focus.status === "impossible" ? "버림" : focus.status === "candidate" ? "찾음" : "없음") : "-");
+  setText("#bombe-step-1-text", result.cleanCrib ? `원문 어딘가에 ${josa(result.cleanCrib, "이", "가")} 있었을 것이라고 짐작합니다.` : "먼저 있을 것 같은 낱말을 적습니다.");
+  setText("#bombe-step-2-text", focus ? `암호문 밑에서 ${josa(result.cleanCrib, "을", "를")} ${focus.offset}칸 옮겨 놓았습니다.` : "크립을 암호문 밑에서 한 칸씩 옮깁니다.");
+  setText("#bombe-step-3-text", focus ? (focus.status === "impossible" ? `${focus.segment} 밑에 ${josa(result.cleanCrib, "을", "를")} 놓으니 위아래가 같은 칸이 있습니다.` : `${focus.segment} 밑에 ${josa(result.cleanCrib, "을", "를")} 놓아도 위아래가 같은 칸은 없습니다.`) : "위아래에 같은 글자가 만나면 바로 버립니다.");
+  setText("#bombe-step-4-text", focus ? (focus.status === "impossible" ? "이 자리는 버립니다." : focus.status === "candidate" ? `창 위치 ${focus.candidates.join(", ")}에서 크립이 암호문으로 바뀝니다.` : "창 위치를 모두 넣어 봐도 맞는 것이 없습니다.") : "판정 결과가 여기에 표시됩니다.");
   setStepCardActive("bombe-step", focus ? 4 : 1, 4);
 }
 
 function renderTmSteps() {
   const action = tmState.lastAction;
   if (!action) {
-    setText("#tm-step-1-value", tmRead(tmState.head));
+    setText("#tm-step-1-value", symName(tmRead(tmState.head)));
     setText("#tm-step-2-value", tmState.state);
     setText("#tm-step-3-value", "대기");
     setText("#tm-step-4-value", tmState.state);
-    setText("#tm-step-1-text", "헤드가 현재 칸의 기호를 읽을 준비를 합니다.");
-    setText("#tm-step-2-text", "현재 상태와 읽은 기호에 맞는 규칙을 찾습니다.");
-    setText("#tm-step-3-text", "규칙이 정해지면 쓰기와 이동을 수행합니다.");
-    setText("#tm-step-4-text", "다음 상태로 넘어가며 같은 과정을 반복합니다.");
+    setText("#tm-step-1-text", "헤드가 지금 칸의 글자를 읽습니다.");
+    setText("#tm-step-2-text", "지금 상태와 읽은 글자에 맞는 규칙을 찾습니다.");
+    setText("#tm-step-3-text", "규칙대로 글자를 쓰고 움직입니다.");
+    setText("#tm-step-4-text", "다음 상태로 바뀌고 같은 일을 되풀이합니다.");
     setStepCardActive("tm-step", 1, 4);
     return;
   }
-  setText("#tm-step-1-value", action.read);
-  setText("#tm-step-2-value", `${action.stateBefore} + ${action.read}`);
-  setText("#tm-step-3-value", `${action.write} / ${action.move}`);
+  setText("#tm-step-1-value", symName(action.read));
+  setText("#tm-step-2-value", action.stateBefore);
+  setText("#tm-step-3-value", `${symName(action.write)} / ${moveName[action.move]}`);
   setText("#tm-step-4-value", action.next);
-  setText("#tm-step-1-text", `${action.headBefore}번 칸에서 ${action.read}를 읽었습니다.`);
-  setText("#tm-step-2-text", `상태 ${action.stateBefore}에서 ${action.read}를 읽었을 때 적용할 규칙을 골랐습니다.`);
-  setText("#tm-step-3-text", `${action.write}를 쓰고 ${action.move === "L" ? "왼쪽" : action.move === "R" ? "오른쪽" : "그 자리에"}으로 이동했습니다.`);
-  setText("#tm-step-4-text", `이제 상태 ${action.next}로 넘어가 다음 계산을 준비합니다.`);
+  setText("#tm-step-1-text", `${action.headBefore}번 칸에서 ${josa(symName(action.read), "을", "를")} 읽었습니다.`);
+  setText("#tm-step-2-text", `이 상태에서 ${josa(symName(action.read), "을", "를")} 읽었을 때 쓸 규칙을 골랐습니다.`);
+  setText("#tm-step-3-text", `${josa(symName(action.write), "을", "를")} 썼습니다. ${moveDid[action.move]}.`);
+  setText("#tm-step-4-text", tmState.halted ? "기계가 멈췄습니다." : "다음 단계는 이 상태에서 시작합니다.");
   setStepCardActive("tm-step", 4, 4);
 }
 
@@ -413,7 +429,7 @@ function renderRanking(target, items) {
     row.innerHTML = `
       <span class="score-chip">#${index + 1}</span>
       <span class="mono-output">${item.plaintext}</span>
-      <span class="score-chip">shift ${item.shift}</span>
+      <span class="score-chip">${item.shift}칸</span>
     `;
     element.appendChild(row);
   });
@@ -825,7 +841,7 @@ function searchCrib(ciphertext, crib, order) {
         offset,
         segment,
         status: "impossible",
-        note: "같은 글자 금지 규칙으로 즉시 탈락",
+        note: "같은 글자가 만나 버림",
         candidates: [],
       });
       continue;
@@ -844,7 +860,7 @@ function searchCrib(ciphertext, crib, order) {
       offset,
       segment,
       status: candidates.length ? "candidate" : "none",
-      note: candidates.length ? `후보 ${candidates.length}개${candidates.length >= 8 ? " 이상" : ""}` : "후보 없음",
+      note: candidates.length ? `창 위치 ${candidates.length}개${candidates.length >= 8 ? " 이상" : ""} 찾음` : "맞는 창 위치 없음",
       candidates,
     });
   }
@@ -873,14 +889,14 @@ function currentTmPreset() {
 function loadTmPreset(presetKey, tapeInput) {
   tmState.presetKey = presetKey;
   const preset = currentTmPreset();
-  const preparedTape = tapeInput || preset.tape;
+  const preparedTape = (tapeInput ?? preset.tape).replace(/\s/g, "");
   tmState.initialTape = preparedTape;
   tmState.tape = tapeToMap(preparedTape);
   tmState.head = 0;
   tmState.state = preset.start;
   tmState.steps = 0;
   tmState.halted = false;
-  tmState.log = `${preset.name}: ${preset.description}`;
+  tmState.log = "";
   tmState.lastAction = null;
 }
 
@@ -894,7 +910,7 @@ function tmWrite(index, value) {
 
 function tmStep() {
   if (tmState.halted) {
-    tmState.log = "머신이 이미 정지했습니다.";
+    tmState.log = "기계가 이미 멈췄습니다.";
     tmState.lastAction = null;
     return;
   }
@@ -905,7 +921,7 @@ function tmStep() {
   const action = preset.transitions[tmState.state]?.[symbol];
   if (!action) {
     tmState.halted = true;
-    tmState.log = `전이 없음: 상태 ${tmState.state}, 기호 ${symbol}`;
+    tmState.log = `'${tmState.state}' 상태에서 ${josa(symName(symbol), "을", "를")} 읽는 규칙이 없어 멈췄습니다.`;
     tmState.lastAction = null;
     return;
   }
@@ -920,7 +936,7 @@ function tmStep() {
   tmState.steps += 1;
   tmState.halted = action.next === preset.accept;
   tmState.lastAction = { stateBefore, headBefore, read: symbol, write: action.write, move: action.move, next: action.next, headAfter: tmState.head };
-  tmState.log = `읽기 ${symbol} -> 쓰기 ${action.write}, 이동 ${action.move}, 다음 상태 ${action.next}`;
+  tmState.log = `${josa(symName(symbol), "을", "를")} 읽고 ${josa(symName(action.write), "을", "를")} 썼습니다. ${moveDid[action.move]}. 다음 상태는 '${action.next}'입니다.`;
 }
 
 function visibleTapeRange() {
@@ -955,7 +971,7 @@ function parseVnInstruction(raw, address) {
       raw: trimmed,
     };
   }
-  throw new Error(`주소 ${address}의 명령을 해석할 수 없습니다: ${trimmed}`);
+  throw new Error(/^-?\d+$/.test(trimmed) ? `${address}번 칸에 숫자를 넣으려면 DATA ${trimmed}처럼 적어 주세요.` : `${address}번 칸에 적은 "${trimmed}"는 모르는 명령입니다.`);
 }
 
 function compileVnProgram(text) {
@@ -968,7 +984,7 @@ function compileVnProgram(text) {
     }
     const match = trimmed.match(/^(\d+)\s*:\s*(.+)$/);
     if (!match) {
-      throw new Error(`주소 표기 오류: ${trimmed}`);
+      throw new Error(`"${trimmed}" 줄 앞에 칸 번호와 쌍점(예: 3:)을 적어 주세요.`);
     }
     const address = Number(match[1]);
     const cell = parseVnInstruction(match[2], address);
@@ -987,7 +1003,7 @@ function resetVnState(programText) {
   vnState.ir = "-";
   vnState.phase = "fetch";
   vnState.halted = false;
-  vnState.log = ["프로그램 적재 완료"];
+  vnState.log = ["프로그램을 메모리에 올렸습니다."];
   vnState.out = [];
   vnState.highlight = ["memory", "control"];
   vnState.fetchedCell = null;
@@ -997,10 +1013,10 @@ function resetVnState(programText) {
 function dataAt(address) {
   const cell = vnState.memory.get(address);
   if (!cell) {
-    throw new Error(`주소 ${address}가 비어 있습니다.`);
+    throw new Error(`${address}번 칸이 비어 있어 멈춥니다.`);
   }
   if (cell.kind !== "data") {
-    throw new Error(`주소 ${address}는 데이터가 아니라 명령입니다.`);
+    throw new Error(`${address}번 칸에는 데이터 대신 명령이 있어 멈춥니다.`);
   }
   return cell.value;
 }
@@ -1020,10 +1036,41 @@ function pushVnLog(message) {
   vnState.log = vnState.log.slice(0, 8);
 }
 
+// 명령이 무슨 뜻인지 풀어 쓴 말
+function vnMeaning({ opcode, operand: n }) {
+  return {
+    LOAD: `${n}번 칸의 값을 ACC에 넣으라는 뜻입니다.`,
+    ADD: `${n}번 칸의 값을 ACC에 더하라는 뜻입니다.`,
+    SUB: `ACC에서 ${n}번 칸의 값을 빼라는 뜻입니다.`,
+    STORE: `ACC의 값을 ${n}번 칸에 적으라는 뜻입니다.`,
+    JUMP: `${n}번 칸으로 건너뛰라는 뜻입니다.`,
+    JZ: `ACC가 0이면 ${n}번 칸으로 건너뛰라는 뜻입니다.`,
+    OUT: `${n}번 칸의 값을 화면에 내보내라는 뜻입니다.`,
+    OUTACC: "ACC의 값을 화면에 내보내라는 뜻입니다.",
+    HALT: "멈추라는 뜻입니다.",
+  }[opcode];
+}
+
+const vnPhaseName = { fetch: "가져오기", decode: "해석하기", execute: "실행하기", halted: "멈춤" };
+
+// 프로그램 글을 고쳤으면 새로 올린 다음에 실행합니다. 틀린 줄이 있으면 무엇이 틀렸는지 알립니다.
+function vnReady() {
+  const text = document.querySelector("#vn-program").value;
+  if (text === vnState.programText) return true;
+  try {
+    resetVnState(text);
+    return true;
+  } catch (error) {
+    vnState.log = [error.message];
+    renderVn();
+    return false;
+  }
+}
+
 function vnNextPhase() {
   if (vnState.halted) {
-    if (vnState.log[0] !== "컴퓨터가 이미 정지했습니다.") {
-      pushVnLog("컴퓨터가 이미 정지했습니다.");
+    if (vnState.log[0] !== "컴퓨터가 이미 멈췄습니다.") {
+      pushVnLog("컴퓨터가 이미 멈췄습니다.");
     }
     return;
   }
@@ -1032,14 +1079,14 @@ function vnNextPhase() {
     const cell = vnState.memory.get(vnState.pc);
     if (!cell) {
       vnState.halted = true;
-      pushVnLog(`PC ${vnState.pc}에 명령이 없어 정지합니다.`);
+      pushVnLog(`${vnState.pc}번 칸에 명령이 없어 멈춥니다.`);
       return;
     }
     vnState.fetchedCell = cell;
     vnState.ir = cell.raw;
     vnState.phase = "decode";
     vnState.highlight = ["memory", "control"];
-    pushVnLog(`Fetch: 주소 ${vnState.pc}에서 ${cell.raw}`);
+    pushVnLog(`가져오기: ${vnState.pc}번 칸에서 ${josa(cell.raw, "을", "를")} 가져왔습니다.`);
     return;
   }
 
@@ -1047,13 +1094,13 @@ function vnNextPhase() {
     const cell = vnState.fetchedCell || vnState.memory.get(vnState.pc);
     if (!cell || cell.kind !== "instruction") {
       vnState.halted = true;
-      pushVnLog("디코드 단계에서 명령이 아닌 셀을 만났습니다.");
+      pushVnLog(`${vnState.pc}번 칸에는 명령 대신 데이터가 있어 멈춥니다.`);
       return;
     }
     vnState.decodedCell = cell;
     vnState.phase = "execute";
     vnState.highlight = ["control"];
-    pushVnLog(`Decode: ${cell.opcode}${cell.operand !== null ? ` ${cell.operand}` : ""}`);
+    pushVnLog(`해석: ${vnMeaning(cell)}`);
     return;
   }
 
@@ -1071,49 +1118,49 @@ function vnNextPhase() {
       case "LOAD":
         vnState.acc = dataAt(instruction.operand);
         highlight = ["memory", "alu"];
-        pushVnLog(`Execute: ACC <- M[${instruction.operand}] = ${vnState.acc}`);
+        pushVnLog(`실행: ACC에 ${josa(vnState.acc, "을", "를")} 넣었습니다.`);
         break;
       case "ADD":
         vnState.acc += dataAt(instruction.operand);
         highlight = ["memory", "alu"];
-        pushVnLog(`Execute: ACC += M[${instruction.operand}] -> ${vnState.acc}`);
+        pushVnLog(`실행: ${josa(dataAt(instruction.operand), "을", "를")} 더해 ACC가 ${josa(vnState.acc, "이", "가")} 되었습니다.`);
         break;
       case "SUB":
         vnState.acc -= dataAt(instruction.operand);
         highlight = ["memory", "alu"];
-        pushVnLog(`Execute: ACC -= M[${instruction.operand}] -> ${vnState.acc}`);
+        pushVnLog(`실행: ${josa(dataAt(instruction.operand), "을", "를")} 빼서 ACC가 ${josa(vnState.acc, "이", "가")} 되었습니다.`);
         break;
       case "STORE":
         writeData(instruction.operand, vnState.acc);
         highlight = ["memory", "alu"];
-        pushVnLog(`Execute: M[${instruction.operand}] <- ${vnState.acc}`);
+        pushVnLog(`실행: ${instruction.operand}번 칸에 ${josa(vnState.acc, "을", "를")} 적었습니다.`);
         break;
       case "JUMP":
         nextPc = instruction.operand;
         highlight = ["control"];
-        pushVnLog(`Execute: PC <- ${instruction.operand}`);
+        pushVnLog(`실행: ${instruction.operand}번 칸으로 건너뜁니다.`);
         break;
       case "JZ":
         nextPc = vnState.acc === 0 ? instruction.operand : vnState.pc + 1;
         highlight = ["control"];
-        pushVnLog(vnState.acc === 0 ? `Execute: ACC가 0이라 ${instruction.operand}로 점프` : "Execute: ACC가 0이 아니므로 다음 명령");
+        pushVnLog(vnState.acc === 0 ? `실행: ACC가 0이라서 ${instruction.operand}번 칸으로 건너뜁니다.` : "실행: ACC가 0이 아니라서 다음 칸으로 갑니다.");
         break;
       case "OUT": {
         const outValue = dataAt(instruction.operand);
         highlight = ["memory", "output"];
         vnState.out.push(outValue);
-        pushVnLog(`출력값: ${outValue}`);
+        pushVnLog(`실행: 화면에 ${josa(outValue, "을", "를")} 내보냈습니다.`);
         break;
       }
       case "OUTACC":
         highlight = ["output", "alu"];
         vnState.out.push(vnState.acc);
-        pushVnLog(`출력값: ${vnState.acc}`);
+        pushVnLog(`실행: 화면에 ${josa(vnState.acc, "을", "를")} 내보냈습니다.`);
         break;
       case "HALT":
         vnState.halted = true;
         highlight = ["control"];
-        pushVnLog("Execute: HALT");
+        pushVnLog("실행: 컴퓨터를 멈춥니다.");
         break;
       default:
         throw new Error(`지원하지 않는 opcode: ${instruction.opcode}`);
@@ -1133,7 +1180,8 @@ function renderTm() {
   setText("#tm-state", tmState.state);
   setText("#tm-head", String(tmState.head));
   setText("#tm-steps", String(tmState.steps));
-  setText("#tm-log", `${preset.description} 지금 기계는 ${tmState.log}`);
+  setText("#tm-log", tmState.log || "아직 한 단계도 실행하지 않았습니다.");
+  setText("#tm-what", preset.description);
 
   const tapeTarget = resolveTarget("#tm-tape");
   tapeTarget.innerHTML = "";
@@ -1151,10 +1199,10 @@ function renderTm() {
   const rows = [];
   Object.entries(preset.transitions).forEach(([state, transitions]) => {
     Object.entries(transitions).forEach(([symbol, action]) => {
-      rows.push([state, symbol, action.write, action.move, action.next]);
+      rows.push([state, symName(symbol), symName(action.write), moveName[action.move], action.next]);
     });
   });
-  renderTraceTable("#tm-table", ["상태", "읽기", "쓰기", "이동", "다음"], rows, [1.9, 0.7, 0.7, 0.7, 1.9]);
+  renderTraceTable("#tm-table", ["상태", "읽기", "쓰기", "이동", "다음"], rows, [1.7, 0.75, 0.75, 0.9, 1.7]);
   updateTmHardware();
   renderTmSteps();
 }
@@ -1163,8 +1211,8 @@ function renderVn() {
   setText("#vn-pc", String(vnState.pc));
   setText("#vn-acc", String(vnState.acc));
   setText("#vn-ir", vnState.ir);
-  setText("#vn-phase-name", vnState.phase);
-  setText("#vn-output", `${vnState.out.length ? `화면에 나온 값: ${vnState.out.slice(-20).join(", ")} | ` : ""}${vnState.log.join(" | ")}`);
+  setText("#vn-phase-name", vnPhaseName[vnState.phase]);
+  setText("#vn-output", `${vnState.out.length ? `화면에 나온 값: ${vnState.out.slice(-20).join(", ")}\n` : ""}${vnState.log.slice(0, 6).join("\n")}`);
 
   document.querySelectorAll(".arch-box").forEach((box) => {
     box.classList.toggle("active", vnState.highlight.includes(box.dataset.unit));
@@ -1178,7 +1226,7 @@ function renderVn() {
     cell.className = `memory-cell ${address === vnState.pc ? "active" : ""}`.trim();
     cell.innerHTML = `
       <span class="memory-address">${address}</span>
-      <span>${data ? data.raw : "EMPTY"}</span>
+      <span>${data ? data.raw : "빈칸"}</span>
     `;
     memoryTarget.appendChild(cell);
   }
@@ -1317,7 +1365,7 @@ function animateEnigma(trace, fallbackWindows, settings) {
     renderEnigmaPath(frame);
     updateEnigmaHardware(frame, settings, fallbackWindows);
     renderEnigmaSteps(frame, settings);
-    setText("#enigma-visual-caption", `${frame.before}에서 입력 ${frame.path.input}가 플러그보드에서 ${frame.path.plug}(으)로 바뀌고, 로터를 지나 ${frame.path.right} -> ${frame.path.middle} -> ${frame.path.left}, 반사판에서 ${frame.path.reflector}, 돌아오며 ${frame.path.back}, 마지막에 ${frame.path.output} 램프가 켜집니다. 다음 창은 ${frame.after}입니다.`);
+    setText("#enigma-visual-caption", `창 ${frame.before}에서 ${josa(frame.input, "을", "를")} 눌렀습니다. ${frame.path.input === frame.path.plug ? "플러그보드에서는 바뀌지 않고" : `플러그보드에서 ${ro(frame.path.plug)} 바뀌고`}, 로터를 지나며 ${frame.path.right}, ${frame.path.middle}, ${josa(frame.path.left, "이", "가")} 됩니다. 반사판에서 ${ro(frame.path.reflector)} 바뀐 뒤 ${ro(frame.path.back)} 돌아와 마지막에 ${frame.path.output} 램프가 켜집니다. 다음 창은 ${frame.after}입니다.`);
   }, 860);
 }
 
@@ -1328,7 +1376,7 @@ function animateBombe(result, order) {
     renderCellStrip("#bombe-crib-track", []);
     updateBombeHardware(result, order, null);
     renderBombeSteps(result, null);
-    setText("#bombe-visual-caption", "암호문과 크립을 입력하면 정렬을 겹쳐 보는 과정이 보입니다.");
+    setText("#bombe-visual-caption", "암호문과 크립을 적으면 옮겨 보는 과정이 보입니다.");
     return;
   }
   const visibleCipher = truncateArray(result.cleanCipher.split(""), 18);
@@ -1338,8 +1386,10 @@ function animateBombe(result, order) {
     updateBombeHardware(result, order, frame);
     renderBombeSteps(result, frame);
     const caption = frame.status === "impossible"
-      ? `offset ${frame.offset}: ${frame.segment}와 ${result.cleanCrib}를 겹치면 자기 자신으로 가는 글자가 생겨 바로 탈락합니다.`
-      : `offset ${frame.offset}: ${frame.segment}와 ${result.cleanCrib}를 겹쳐 보고 가능한 설정을 더 검사합니다.`;
+      ? `${frame.offset}칸 옮김: 위아래에 같은 글자가 있어서 바로 버립니다.`
+      : frame.status === "candidate"
+        ? `${frame.offset}칸 옮김: 창 위치 ${frame.candidates.join(", ")}에서 ${josa(result.cleanCrib, "이", "가")} ${ro(frame.segment)} 바뀝니다.`
+        : `${frame.offset}칸 옮김: 위아래에 같은 글자는 없지만 맞는 창 위치가 없습니다.`;
     setText("#bombe-visual-caption", caption);
   }, 980);
 }
@@ -1396,24 +1446,26 @@ function updateBombeHardware(result, order, focus) {
       drum.style.setProperty("--drum-angle", `${(focus?.offset ?? 0) * (index + 1) * 24}deg`);
     }
   });
-  setText("#bombe-offset-label", focus ? `offset ${focus.offset}` : "offset --");
+  setText("#bombe-offset-label", focus ? `${focus.offset}칸 옮김` : "-");
   setText(
     "#bombe-status-label",
     focus
       ? focus.status === "impossible"
-        ? "REJECT"
+        ? "버림"
         : focus.status === "candidate"
-          ? "CHECK"
-          : "SCAN"
+          ? "찾음"
+          : "없음"
       : "대기"
   );
   setText(
     "#bombe-machine-caption",
     focus
       ? focus.status === "impossible"
-        ? `offset ${focus.offset}는 같은 글자 금지 규칙에 걸려 빨간 램프가 켜집니다.`
-        : `offset ${focus.offset}는 더 검사할 가치가 있어 초록 램프가 켜집니다.`
-      : "회전 드럼이 가능한 설정을 빠르게 훑고, 모순이 보이면 즉시 탈락시킵니다."
+        ? `${focus.offset}칸 옮긴 자리는 위아래에 같은 글자가 있어 빨간 램프가 켜집니다.`
+        : focus.status === "candidate"
+          ? `${focus.offset}칸 옮긴 자리에서 맞는 창 위치를 찾아 초록 램프가 켜집니다.`
+          : `${focus.offset}칸 옮긴 자리에는 맞는 창 위치가 없어 램프가 켜지지 않습니다.`
+      : "드럼이 돌면서 창 위치를 하나씩 넣어 보고, 맞지 않는 것을 버립니다."
   );
 }
 
@@ -1449,7 +1501,7 @@ function updateTmHardware() {
   document.querySelectorAll(".tm-reel").forEach((reel, index) => {
     reel.style.setProperty("--reel-angle", `${tmState.steps * (index === 0 ? 18 : -18)}deg`);
   });
-  setText("#tm-machine-caption", `헤드는 ${tmState.head}칸에서 ${tmRead(tmState.head)}를 읽고, 상태 ${tmState.state}에 따라 다음 행동을 고릅니다.`);
+  setText("#tm-machine-caption", tmState.halted ? `기계가 멈췄습니다. 헤드는 ${tmState.head}번 칸에 있습니다.` : `헤드가 ${tmState.head}번 칸의 ${josa(symName(tmRead(tmState.head)), "을", "를")} 보고 있습니다. 지금 상태는 '${tmState.state}'입니다.`);
 }
 
 function updateComputerHardware() {
@@ -1492,8 +1544,8 @@ function updateCaesarAnalysis() {
   const heuristic = heuristicCaesar(input);
   const ranked = rankCaesarCandidates(input);
   if (!onlyLetters(input)) {
-    setText("#caesar-heuristic", "영문자를 입력하면 휴리스틱 추정을 보여줍니다.");
-    setText("#caesar-math", "영문자를 입력하면 통계 점수를 계산합니다.");
+    setText("#caesar-heuristic", "영문자를 적으면 몇 칸 밀었는지 짐작해 봅니다.");
+    setText("#caesar-math", "영문자를 적으면 0칸부터 25칸까지 점수를 매깁니다.");
     resolveTarget("#caesar-ranking").innerHTML = "";
     resolveTarget("#caesar-frequency").innerHTML = "";
     return;
@@ -1502,12 +1554,12 @@ function updateCaesarAnalysis() {
   setText(
     "#caesar-heuristic",
     heuristic
-      ? `가장 많이 나온 글자 ${heuristic.mostCommon}를 E로 보면 shift ${heuristic.guessedShift}, 추정 평문은 ${heuristic.plaintext}입니다.`
-      : "추정할 수 없습니다."
+      ? `영어에서는 E가 가장 많이 나옵니다. 여기서 가장 많이 나온 ${josa(heuristic.mostCommon, "을", "를")} E로 보면 ${heuristic.guessedShift}칸 민 글이고, 되돌리면 ${heuristic.plaintext}입니다.`
+      : "짐작할 수 없습니다."
   );
 
   if (ranked.length) {
-    setText("#caesar-math", `카이제곱 점수가 가장 낮은 해는 shift ${ranked[0].shift}, 평문 ${ranked[0].plaintext}입니다.`);
+    setText("#caesar-math", `0칸부터 25칸까지 모두 되돌려 보니, ${ranked[0].shift}칸일 때 글자 빈도가 영어와 가장 비슷합니다. 그때 글은 ${ranked[0].plaintext}입니다.`);
     renderRanking("#caesar-ranking", ranked.slice(0, 5));
   } else {
     setText("#caesar-math", "후보를 계산할 수 없습니다.");
@@ -1560,6 +1612,11 @@ function updateEnigma() {
 }
 
 
+// 찾은 창 위치에서 시작해 암호문을 뒤까지 풀어 봅니다.
+function solveFrom(text, order, window) {
+  return runEnigma(text, { order, positions: window.split(""), plugboard: "" }).output;
+}
+
 function updateBombe() {
   const order = [
     document.querySelector("#bombe-left-rotor").value,
@@ -1583,14 +1640,16 @@ function updateBombe() {
   setText(
     "#bombe-summary",
     result.cleanCrib
-      ? `${result.alignments.length}개의 줄맞춤(offset)을 검사했습니다. offset은 추정한 단어를 암호문 밑에 몇 칸 옮겨 놓았는지를 뜻하며, 그중 ${possible.length}개는 아직 모순이 발견되지 않았습니다.`
-      : "암호문과 크립을 모두 영문으로 입력해 주세요."
+      ? `${josa(result.cleanCrib, "을", "를")} 한 칸씩 옮기며 ${result.alignments.length}자리를 살펴봤습니다. 맞는 창 위치를 찾은 자리는 ${possible.length}곳입니다.`
+      : "암호문과 크립을 모두 영문으로 적어 주세요."
   );
   setText(
     "#bombe-note",
     result.truncated
-      ? "검색량이 커서 앞부분 정렬만 먼저 검사했습니다. 더 짧은 암호문이나 크립으로 다시 시도해 보세요."
-      : `${impossible.length}개 정렬은 "같은 글자는 자기 자신으로 암호화될 수 없다"는 규칙만으로 즉시 탈락했습니다. candidate로 표시한 정렬은 아직 탈락하지 않은 것입니다.`
+      ? "암호문이 길어서 앞쪽 60자리만 살펴봤습니다. 암호문을 짧게 줄여 다시 해 보세요."
+      : result.cleanCrib && result.alignments.length
+        ? `${impossible.length}자리는 위아래에 같은 글자가 있어서 바로 버렸습니다. ${result.alignments.length - impossible.length - possible.length}자리는 창 위치 17,576가지를 모두 넣어 봐도 맞는 것이 없었습니다.`
+        : "크립은 암호문보다 짧아야 합니다."
   );
 
   alignTarget.innerHTML = "";
@@ -1611,9 +1670,9 @@ function updateBombe() {
       const card = document.createElement("div");
       card.className = "candidate-item";
       card.innerHTML = `
-        <span class="offset-chip">offset ${alignment.offset}</span>
-        <span class="score-chip">${window}</span>
-        <span class="mono-output">segment ${alignment.segment} -> crib ${result.cleanCrib}</span>
+        <span class="offset-chip">${alignment.offset}칸 옮김</span>
+        <span class="score-chip">창 ${window}</span>
+        <span class="mono-output">${solveFrom(result.cleanCipher.slice(alignment.offset, alignment.offset + 24), order, window)}</span>
       `;
       candidateTarget.appendChild(card);
     });
@@ -1622,7 +1681,7 @@ function updateBombe() {
   if (!possible.length && result.cleanCrib) {
     const card = document.createElement("div");
     card.className = "candidate-item";
-    card.innerHTML = '<span class="score-chip">0</span><span class="mono-output">후보 창 위치가 발견되지 않았습니다.</span><span></span>';
+    card.innerHTML = '<span class="score-chip">0</span><span class="mono-output">맞는 창 위치를 찾지 못했습니다.</span><span></span>';
     candidateTarget.appendChild(card);
   }
 
@@ -1753,8 +1812,8 @@ function attachEvents() {
     updateBombe();
   });
 
-  document.querySelector("#tm-load").addEventListener("click", () => {
-    loadTmPreset(document.querySelector("#tm-preset").value, document.querySelector("#tm-input").value);
+  document.querySelector("#tm-input").addEventListener("input", (event) => {
+    loadTmPreset(tmState.presetKey, event.target.value);
     renderTm();
   });
   document.querySelector("#tm-step").addEventListener("click", () => {
@@ -1793,10 +1852,12 @@ function attachEvents() {
     }
   });
   document.querySelector("#vn-phase").addEventListener("click", () => {
+    if (!vnReady()) return;
     vnNextPhase();
     renderVn();
   });
   document.querySelector("#vn-cycle").addEventListener("click", () => {
+    if (!vnReady()) return;
     do {
       vnNextPhase();
     } while (!vnState.halted && vnState.phase !== "fetch");
@@ -1804,7 +1865,7 @@ function attachEvents() {
   });
   document.querySelector("#vn-reset").addEventListener("click", () => {
     try {
-      resetVnState(vnState.programText || document.querySelector("#vn-program").value);
+      resetVnState(document.querySelector("#vn-program").value);
       renderVn();
     } catch (error) {
       vnState.log = [error.message];
