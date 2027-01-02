@@ -2053,6 +2053,14 @@ code {
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+.modal-visual-block .visual-head h3 {
+  color: #f6f1e6;
+}
+
+.modal-visual-block .stage-label {
+  color: #f2a98d;
+}
+
 .modal-visual-block .path-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }

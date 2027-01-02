@@ -419,10 +419,10 @@ function renderRanking(target, items) {
   });
 }
 
-function renderTraceTable(target, headers, rows) {
+function renderTraceTable(target, headers, rows, widths) {
   const element = resolveTarget(target);
   element.innerHTML = "";
-  const template = `repeat(${headers.length}, minmax(0, 1fr))`;
+  const template = (widths || headers.map(() => 1)).map((w) => `minmax(0, ${w}fr)`).join(" ");
   const header = document.createElement("div");
   header.className = "trace-header";
   header.style.gridTemplateColumns = template;
@@ -1154,7 +1154,7 @@ function renderTm() {
       rows.push([state, symbol, action.write, action.move, action.next]);
     });
   });
-  renderTraceTable("#tm-table", ["상태", "읽기", "쓰기", "이동", "다음"], rows);
+  renderTraceTable("#tm-table", ["상태", "읽기", "쓰기", "이동", "다음"], rows, [1.9, 0.7, 0.7, 0.7, 1.9]);
   updateTmHardware();
   renderTmSteps();
 }
