@@ -11,18 +11,20 @@
   <meta property="og:image" content="https://emelmusekor.github.io/shots/cipher-theory.webp">
   <meta property="og:url" content="https://emelmusekor.github.io/Cipher_theory/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318263a'/%3E%3Ccircle cx='12' cy='16' r='5' fill='none' stroke='%23ffd88a' stroke-width='3'/%3E%3Cpath d='M17 16h10M23 16v5M27 16v4' stroke='%23ffd88a' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=1227">
-  <script src="script.js?v=1226" defer></script>
+  <link rel="stylesheet" href="styles.css?v=0102">
+  <link rel="stylesheet" href="lab.css?v=0102">
+  <script src="script.js?v=0102" defer></script>
+  <script src="lab.js?v=0102" defer></script>
 </head>
 <body>
   <div class="page-shell">
-        <header class="hero compact-hero fade-up">
+        <header class="top">
       <div class="hero-copy solo">
         <h1>암호의 역사와 컴퓨터의 탄생</h1>
       </div>
     </header>
 
-    <nav class="section-nav fade-up" aria-label="섹션 이동">
+    <nav class="section-nav" aria-label="섹션 이동">
       <a href="#scytale">스키테일</a>
       <a href="#caesar">시저</a>
       <a href="#vigenere">비제네르</a>
@@ -33,50 +35,42 @@
     </nav>
 
     <main>
-      <section id="scytale" class="lab-section fade-up">
-        <div class="section-heading">
-          <p class="section-kicker">1. 전치 암호</p>
-          <h2>스키테일: 글자는 그대로 두고, 순서만 섞는다</h2>
-          <p>
-            아래에서 암호화를 누르면 문장을 표에 채운 뒤 세로로 읽어 암호문을 만듭니다.
-            복호화를 누르면 거꾸로 표를 복원한 뒤 가로로 읽어 원문을 되찾습니다.
-          </p>
-        </div>
-        <div class="lab-grid">
-          <article class="panel theory-panel">
-            <h3>관찰 포인트</h3>
-            <ul class="list">
-              <li>글자 자체는 바뀌지 않는데 읽을 수 없게 됩니다.</li>
-              <li>막대 둘레, 즉 열 수가 곧 키 역할을 합니다.</li>
-              <li>표를 채우는 순서와 읽는 순서가 다르면 암호가 됩니다.</li>
-            </ul>
-            <div class="wiki-figure">
-  <img src="assets/images/scytale-wikipedia.webp" alt="막대에 띠를 감아 문자를 적은 스키테일 그림" class="wiki-image scytale-reference-image" loading="lazy" width="900" height="514">
-  <p class="machine-caption">실제 스키테일은 막대에 띠를 감은 뒤 문자를 적고, 다시 펼쳤을 때 순서가 흐트러지는 구조였습니다.</p>
-  <p class="source-note"><a href="https://en.wikipedia.org/wiki/Scytale" target="_blank" rel="noreferrer">Wikipedia / Wikimedia Commons 출처</a></p>
-</div>
-            <div class="concept-callout">
-              <strong>미션:</strong> 열 수를 바꿔 보면서 같은 문장이 얼마나 다르게 보이는지 확인해 보세요.
-            </div>
-          </article>
-          <article class="panel lab-panel">
-            <label for="scytale-input">문장 입력</label>
-            <textarea id="scytale-input" rows="4">CIPHERSHELPUSSEEHOWCOMPUTERSBEGAN</textarea>
-            <div class="inline-controls">
-              <label for="scytale-columns">막대 둘레(열 수)</label>
-              <input id="scytale-columns" type="number" min="2" max="12" value="5">
-            </div>
-            <div class="button-row">
-              <button id="scytale-encode" class="button primary" type="button">암호화</button>
-              <button id="scytale-decode" class="button secondary" type="button">복호화</button>
+      <section id="scytale" class="lab-section">
+<h2>스키테일 <small>글자는 그대로 두고, 순서만 섞는다</small></h2>
+<div class="stage">
+<div class="field"><label for="scytale-input">문장 입력</label><textarea id="scytale-input" rows="2">CIPHERSHELPUSSEEHOWCOMPUTERSBEGAN</textarea></div>
+<div class="rodbar"><button type="button" id="thick" class="button">막대 굵게</button><button type="button" id="thin" class="button">막대 가늘게</button><span id="rod-info"></span></div>
+<div class="button-row">
+              <button id="scytale-encode" class="button primary" type="button">띠 풀어 암호 만들기</button>
+              <button id="scytale-decode" class="button secondary" type="button">띠 감아 원문 읽기</button>
               <button class="button ghost" type="button" data-reuse="scytale-output scytale-input">결과를 입력칸에 넣기</button>
               <button id="scytale-example" class="button ghost" type="button">예시 불러오기</button>
             </div>
-            <div class="result-block">
+<div id="rod" class="rod-stage"></div>
+
+<div class="result-block">
               <h3>결과</h3>
               <p id="scytale-output" class="mono-output"></p>
             </div>
-            <div class="visual-block">
+</div>
+<div class="panel lab-panel">
+            
+            
+            
+            
+            
+            
+            <div class="grid-block">
+              <div class="grid-header">
+                <h3>표 배열</h3>
+                <span id="scytale-meta"></span>
+              </div>
+              <div id="scytale-grid" class="letter-grid"></div>
+            </div>
+          <div class="inline-controls">
+              <label for="scytale-columns">한 줄 글자 수(열)</label>
+              <input id="scytale-columns" type="number" min="2" max="12" value="5">
+            </div><div class="visual-block" hidden>
               <div class="visual-head">
                 <h3>움직이는 시각화</h3>
                 <p id="scytale-visual-caption" class="helper-text"></p>
@@ -89,86 +83,56 @@
                 <span id="scytale-build-label" class="stage-label">읽는 순서</span>
                 <div id="scytale-build" class="build-output"></div>
               </div>
-            </div>
-            <div class="grid-block">
-              <div class="grid-header">
-                <h3>표 배열</h3>
-                <span id="scytale-meta"></span>
-              </div>
-              <div id="scytale-grid" class="letter-grid"></div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="caesar" class="lab-section fade-up">
-        <div class="section-heading">
-          <p class="section-kicker">2. 치환과 해독</p>
-          <h2>시저 암호: 한 칸씩 밀리는 규칙을 눈으로 본다</h2>
-          <p>
-            입력을 바꾸면 휴리스틱 추정, 수학적 최적해, 상위 후보가 다시 계산됩니다.
-            슬라이더를 움직이면 같은 문장이 몇 칸 이동하는지 즉시 보입니다.
-          </p>
-        </div>
-        <div class="lab-grid">
-          <article class="panel theory-panel">
+            </div></div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>띠 풀어 암호 만들기를 누르면 문장을 표에 채운 뒤 세로로 읽어 암호문을 만듭니다.
+            복호화를 누르면 거꾸로 표를 복원한 뒤 가로로 읽어 원문을 되찾습니다.</p>
             <h3>관찰 포인트</h3>
-            <div class="compare-card">
-              <strong>휴리스틱</strong>
-              <p>많이 나온 글자를 보고 영어에서 자주 쓰이는 글자를 추정합니다.</p>
-            </div>
-            <div class="compare-card">
-              <strong>수학적 방법</strong>
-              <p>가능한 모든 이동값을 시험한 뒤 빈도 분포와 가장 비슷한 해를 고릅니다.</p>
-            </div>
+            <ul class="list">
+              <li>글자 자체는 바뀌지 않는데 읽을 수 없게 됩니다.</li>
+              <li>막대 굵기(한 바퀴에 들어가는 글자 수)를 알아야 읽을 수 있습니다. 굵기에 따라 표의 열 수가 정해집니다.</li>
+              <li>표를 채우는 순서와 읽는 순서가 다르면 암호가 됩니다.</li>
+            </ul>
             <div class="wiki-figure">
-  <img src="assets/images/caesar-wikipedia.svg" alt="시저 암호에서 알파벳이 세 칸 이동하는 그림" class="wiki-image" loading="lazy">
-  <p class="machine-caption">시저 암호는 알파벳 줄 전체를 일정한 칸 수만큼 밀어 놓은 하나의 치환표라고 보면 됩니다.</p>
-  <p class="source-note"><a href="https://en.wikipedia.org/wiki/Caesar_cipher" target="_blank" rel="noreferrer">Wikipedia / Wikimedia Commons 출처</a></p>
+  <img src="assets/images/scytale-wikipedia.webp" alt="막대에 띠를 감아 문자를 적은 스키테일 그림" class="wiki-image scytale-reference-image" loading="lazy" width="900" height="514">
+  <p class="machine-caption">실제 스키테일은 막대에 띠를 감은 뒤 문자를 적고, 다시 펼쳤을 때 순서가 흐트러지는 구조였습니다.</p>
+  <p class="source-note"><a href="https://en.wikipedia.org/wiki/Scytale" target="_blank" rel="noreferrer">Wikipedia / Wikimedia Commons 출처</a></p>
 </div>
             <div class="concept-callout">
-              <strong>해 보기:</strong> 입력 문장을 바꾸면 휴리스틱 추정, 수학적 최적해, 상위 후보가 모두 즉시 바뀌는지 확인해 보세요.
+              <strong>미션:</strong> 열 수를 바꿔 보면서 같은 문장이 얼마나 다르게 보이는지 확인해 보세요.
             </div>
-          </article>
-          <article class="panel lab-panel">
-            <label for="caesar-input">분석 또는 변환할 문장</label>
-            <textarea id="caesar-input" rows="4">WKLV LV D FLSKHU IRU FODVVURRP GLVFXVVLRQ</textarea>
-            <div class="inline-controls">
+          </details>
+</section>
+
+      <section id="caesar" class="lab-section">
+<h2>시저 암호 <small>한 칸씩 밀리는 규칙을 눈으로 본다</small></h2>
+<div class="stage">
+<div class="two"><div class="wheelbox"><div id="wheel"></div><p id="wheel-say" aria-live="polite"></p></div><div class="side">
+<div class="field"><label for="caesar-input">분석 또는 변환할 문장</label><textarea id="caesar-input" rows="2">WKLV LV D FLSKHU IRU FODVVURRP GLVFXVVLRQ</textarea></div>
+<div class="inline-controls">
               <label for="caesar-shift">이동 수</label>
               <input id="caesar-shift" type="range" min="0" max="25" value="3">
               <span id="caesar-shift-value">3</span>
             </div>
-            <div class="button-row">
+<div class="button-row">
               <button id="caesar-encode" class="button primary" type="button">암호화</button>
               <button id="caesar-decode" class="button secondary" type="button">복호화</button>
               <button class="button ghost" type="button" data-reuse="caesar-output caesar-input">결과를 입력칸에 넣기</button>
               <button id="caesar-analyze" class="button ghost" type="button">해독 분석</button>
               <button id="caesar-example" class="button ghost" type="button">예시 불러오기</button>
             </div>
-            <div class="result-block">
+<div class="result-block">
               <h3>변환 결과</h3>
               <p id="caesar-output" class="mono-output"></p>
             </div>
-            <div class="visual-block">
-              <div class="visual-head">
-                <h3>움직이는 시각화</h3>
-                <p id="caesar-visual-caption" class="helper-text"></p>
-              </div>
-              <div class="alphabet-layers">
-                <div class="mini-stage">
-                  <span class="stage-label">기준 알파벳</span>
-                  <div id="caesar-rail-plain" class="alphabet-rail"></div>
-                </div>
-                <div class="mini-stage">
-                  <span class="stage-label">이동된 알파벳</span>
-                  <div id="caesar-rail-shifted" class="alphabet-rail"></div>
-                </div>
-              </div>
-              <div class="mini-stage">
-                <span class="stage-label">앞부분 글자 변환</span>
-                <div id="caesar-pairs" class="pair-stream"></div>
-              </div>
-            </div>
+</div></div>
+</div>
+<div class="panel lab-panel"><h3 class="sub">몇 칸 밀었는지 찾기</h3>
+            
+            
+            
+            
+            
+            
             <div class="insight-grid">
               <article class="insight-card">
                 <h3>휴리스틱 추정</h3>
@@ -187,21 +151,100 @@
               <h3>문자 빈도</h3>
               <div id="caesar-frequency" class="frequency-chart"></div>
             </div>
-          </article>
-        </div>
-      </section>
+          <div class="visual-block" hidden>
+              <div class="visual-head">
+                <h3>움직이는 시각화</h3>
+                <p id="caesar-visual-caption" class="helper-text"></p>
+              </div>
+              <div class="alphabet-layers">
+                <div class="mini-stage">
+                  <span class="stage-label">기준 알파벳</span>
+                  <div id="caesar-rail-plain" class="alphabet-rail"></div>
+                </div>
+                <div class="mini-stage">
+                  <span class="stage-label">이동된 알파벳</span>
+                  <div id="caesar-rail-shifted" class="alphabet-rail"></div>
+                </div>
+              </div>
+              <div class="mini-stage">
+                <span class="stage-label">앞부분 글자 변환</span>
+                <div id="caesar-pairs" class="pair-stream"></div>
+              </div>
+            </div></div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>입력을 바꾸면 휴리스틱 추정, 수학적 최적해, 상위 후보가 다시 계산됩니다.
+            슬라이더를 움직이면 같은 문장이 몇 칸 이동하는지 즉시 보입니다.</p>
+            <h3>관찰 포인트</h3>
+            <div class="compare-card">
+              <strong>휴리스틱</strong>
+              <p>많이 나온 글자를 보고 영어에서 자주 쓰이는 글자를 추정합니다.</p>
+            </div>
+            <div class="compare-card">
+              <strong>수학적 방법</strong>
+              <p>가능한 모든 이동값을 시험한 뒤 빈도 분포와 가장 비슷한 해를 고릅니다.</p>
+            </div>
+            <div class="wiki-figure">
+  <img src="assets/images/caesar-wikipedia.svg" alt="시저 암호에서 알파벳이 세 칸 이동하는 그림" class="wiki-image" loading="lazy">
+  <p class="machine-caption">시저 암호는 알파벳 줄 전체를 일정한 칸 수만큼 밀어 놓은 하나의 치환표라고 보면 됩니다.</p>
+  <p class="source-note"><a href="https://en.wikipedia.org/wiki/Caesar_cipher" target="_blank" rel="noreferrer">Wikipedia / Wikimedia Commons 출처</a></p>
+</div>
+            <div class="concept-callout">
+              <strong>해 보기:</strong> 입력 문장을 바꾸면 휴리스틱 추정, 수학적 최적해, 상위 후보가 모두 즉시 바뀌는지 확인해 보세요.
+            </div>
+          </details>
+</section>
 
-      <section id="vigenere" class="lab-section fade-up">
-  <div class="section-heading">
-    <p class="section-kicker">3. 다중 치환</p>
-    <h2>비제네르: 같은 글자라도 위치가 다르면 다른 암호문이 나온다</h2>
-    <p>
-      시저 암호는 모든 글자를 같은 만큼 이동시켰지만, 비제네르 암호는 글자마다 다른 이동값을 씁니다.
-      그래서 같은 평문 글자라도 놓인 위치가 다르면 다른 암호문으로 바뀝니다.
-    </p>
-  </div>
-  <div class="lab-grid">
-    <article class="panel theory-panel">
+      <section id="vigenere" class="lab-section">
+<h2>비제네르 암호 <small>같은 글자라도 위치가 다르면 다른 암호문이 나온다</small></h2>
+<div class="stage">
+<div class="field"><label for="vigenere-input">평문 또는 암호문</label><textarea id="vigenere-input" rows="2">COMPUTERSGREWOUTOFWARANDLOGIC</textarea></div>
+<div class="keyline"><div class="inline-controls">
+        <label for="vigenere-key">키워드</label>
+        <input id="vigenere-key" type="text" value="TURING">
+      </div><div id="dials"></div></div>
+<div id="vruler"></div><div id="vgrid"></div>
+<div class="button-row">
+        <button id="vigenere-encode" class="button primary" type="button">암호화</button>
+        <button id="vigenere-decode" class="button secondary" type="button">복호화</button>
+              <button class="button ghost" type="button" data-reuse="vigenere-output vigenere-input">결과를 입력칸에 넣기</button>
+        <button id="vigenere-example" class="button ghost" type="button">예시 불러오기</button>
+      </div>
+<div class="result-block">
+        <h3>결과</h3>
+        <p id="vigenere-output" class="mono-output"></p>
+      </div>
+</div>
+<div class="panel lab-panel">
+      
+      
+      
+      
+      
+      
+      
+      <div class="result-block">
+        <h3>반복 키 스트림</h3>
+        <p id="vigenere-keystream" class="mono-output compact"></p>
+      </div>
+    <div class="visual-block" hidden>
+        <div class="visual-head">
+          <h3>움직이는 시각화</h3>
+          <p id="vigenere-visual-caption" class="helper-text"></p>
+        </div>
+        <div class="mini-stage">
+          <span id="vigenere-input-label" class="stage-label">입력 글자</span>
+          <div id="vigenere-input-row" class="cell-strip"></div>
+        </div>
+        <div class="mini-stage">
+          <span class="stage-label">반복 키</span>
+          <div id="vigenere-key-row" class="cell-strip"></div>
+        </div>
+        <div class="mini-stage">
+          <span id="vigenere-output-label" class="stage-label">출력 글자</span>
+          <div id="vigenere-output-row" class="cell-strip"></div>
+        </div>
+      </div></div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>시저 암호는 모든 글자를 같은 만큼 이동시켰지만, 비제네르 암호는 글자마다 다른 이동값을 씁니다.
+      그래서 같은 평문 글자라도 놓인 위치가 다르면 다른 암호문으로 바뀝니다.</p>
       <h3>천천히 이해해 보기</h3>
       <div class="detail-stack">
         <div class="compare-card">
@@ -240,63 +283,101 @@
         <strong>천천히 볼 점:</strong> 비제네르는 사실 "시저 암호 여러 개를 번갈아 쓰는 장치"처럼 생각하면 이해가 쉬워집니다.
         한 줄 전체가 아니라, 각 칸이 자기 키 글자만큼 따로 움직인다고 보면 됩니다.
       </div>
-    </article>
-    <article class="panel lab-panel">
-      <label for="vigenere-input">평문 또는 암호문</label>
-      <textarea id="vigenere-input" rows="4">COMPUTERSGREWOUTOFWARANDLOGIC</textarea>
-      <div class="inline-controls">
-        <label for="vigenere-key">키워드</label>
-        <input id="vigenere-key" type="text" value="TURING">
-      </div>
-      <p class="helper-text">아래 시각화에서 입력 글자, 반복 키, 출력 글자가 한 칸씩 어떻게 연결되는지 보세요.</p>
-      <div class="button-row">
-        <button id="vigenere-encode" class="button primary" type="button">암호화</button>
-        <button id="vigenere-decode" class="button secondary" type="button">복호화</button>
-              <button class="button ghost" type="button" data-reuse="vigenere-output vigenere-input">결과를 입력칸에 넣기</button>
-        <button id="vigenere-example" class="button ghost" type="button">예시 불러오기</button>
-      </div>
-      <div class="result-block">
-        <h3>결과</h3>
-        <p id="vigenere-output" class="mono-output"></p>
-      </div>
-      <div class="visual-block">
-        <div class="visual-head">
-          <h3>움직이는 시각화</h3>
-          <p id="vigenere-visual-caption" class="helper-text"></p>
-        </div>
-        <div class="mini-stage">
-          <span id="vigenere-input-label" class="stage-label">입력 글자</span>
-          <div id="vigenere-input-row" class="cell-strip"></div>
-        </div>
-        <div class="mini-stage">
-          <span class="stage-label">반복 키</span>
-          <div id="vigenere-key-row" class="cell-strip"></div>
-        </div>
-        <div class="mini-stage">
-          <span id="vigenere-output-label" class="stage-label">출력 글자</span>
-          <div id="vigenere-output-row" class="cell-strip"></div>
-        </div>
-      </div>
-      <div class="result-block">
-        <h3>반복 키 스트림</h3>
-        <p id="vigenere-keystream" class="mono-output compact"></p>
-      </div>
-    </article>
-  </div>
+    </details>
 </section>
 
-      <section id="enigma" class="lab-section fade-up">
-  <div class="section-heading">
-    <p class="section-kicker">4. 로터 기계</p>
-    <h2>애니그마: 같은 글자도 설정과 회전에 따라 다른 글자로 바뀐다</h2>
-    <p>
-      애니그마는 키보드, 플러그보드, 세 개의 로터, 반사판, 램프판으로 이루어진 전기-기계식 암호기였습니다.
+      <section id="enigma" class="lab-section">
+<h2>애니그마 <small>같은 글자도 설정과 회전에 따라 다른 글자로 바뀐다</small></h2>
+<div class="stage">
+<div class="enigma-box"><div class="machine"><div class="rotors"><div class="rotor"><label>왼쪽 로터
+          <select id="enigma-left-rotor">
+            <option value="I">I</option>
+            <option value="II">II</option>
+            <option value="III">III</option>
+            <option value="IV">IV</option>
+            <option value="V">V</option>
+          </select>
+        </label><button type="button" class="turn" data-turn="left" data-d="1" aria-label="왼쪽 창 다음 글자">▲</button><label>왼쪽 창
+          <input id="enigma-left-position" type="text" maxlength="1" value="A">
+        </label><button type="button" class="turn" data-turn="left" data-d="-1" aria-label="왼쪽 창 앞 글자">▼</button></div><div class="rotor"><label>가운데 로터
+          <select id="enigma-middle-rotor">
+            <option value="I">I</option>
+            <option value="II" selected>II</option>
+            <option value="III">III</option>
+            <option value="IV">IV</option>
+            <option value="V">V</option>
+          </select>
+        </label><button type="button" class="turn" data-turn="middle" data-d="1" aria-label="가운데 창 다음 글자">▲</button><label>가운데 창
+          <input id="enigma-middle-position" type="text" maxlength="1" value="A">
+        </label><button type="button" class="turn" data-turn="middle" data-d="-1" aria-label="가운데 창 앞 글자">▼</button></div><div class="rotor"><label>오른쪽 로터
+          <select id="enigma-right-rotor">
+            <option value="I">I</option>
+            <option value="II">II</option>
+            <option value="III" selected>III</option>
+            <option value="IV">IV</option>
+            <option value="V">V</option>
+          </select>
+        </label><button type="button" class="turn" data-turn="right" data-d="1" aria-label="오른쪽 창 다음 글자">▲</button><label>오른쪽 창
+          <input id="enigma-right-position" type="text" maxlength="1" value="A">
+        </label><button type="button" class="turn" data-turn="right" data-d="-1" aria-label="오른쪽 창 앞 글자">▼</button></div></div><div id="lamps" aria-live="polite"></div><div id="keys"></div><div class="plug"><label for="enigma-plugboard">플러그보드 쌍 (예: AB CD EF)</label><input id="enigma-plugboard" type="text" value=""></div></div>
+<div class="wire"><h3>글자가 지나간 길</h3><ol id="route"></ol><p class="tape-line">친 글자 <b id="typed"></b></p><p class="tape-line">켜진 글자 <b id="lit"></b></p><div class="row"><button type="button" class="button" id="type-clear">처음 위치에서 다시</button><button class="button visual-open" type="button" data-open-modal="modal-enigma">한 글자 경로 크게 보기</button></div></div></div>
+</div>
+<div class="panel lab-panel"><h3 class="sub">긴 문장 한 번에 바꾸기</h3>
+      
+      
+      
+      
+      <label for="enigma-input">입력 문자열</label>
+      <textarea id="enigma-input" rows="4">ENIGMA HELPS TEACH WHY COMPUTERS WERE BUILT</textarea>
+      <p class="helper-text">많은 온라인 애니그마 시뮬레이터처럼 이 수업용 시뮬레이터도 로터 순서, 시작 위치(창), 플러그보드 쌍을 바꾸며 실험할 수 있습니다. 먼저 A 한 글자만 넣고, 이어서 A를 두 번 넣어 결과가 왜 달라지는지 관찰해 보세요.</p>
+      <div class="triple-grid">
+        <article class="compare-card">
+          <strong>로터 I~V</strong>
+          <p>서로 다른 내부 배선을 가진 로터 종류입니다. 로터 순서를 바꾸면 같은 입력도 다른 길로 지나갑니다.</p>
+        </article>
+        <article class="compare-card">
+          <strong>창</strong>
+          <p>각 로터가 지금 어느 글자를 위에 보이게 두고 시작하는지 나타냅니다. 시작 위치를 바꾸면 같은 로터라도 다른 출력이 나옵니다.</p>
+        </article>
+        <article class="compare-card">
+          <strong>플러그보드 쌍</strong>
+          <p><code>AB</code>는 A와 B를 서로 바꾸라는 뜻입니다. 빈칸은 아무 글자도 미리 바꾸지 않는다는 뜻입니다.</p>
+        </article>
+      </div>
+      <div class="concept-callout">
+        <strong>실험 순서:</strong> 1. 로터는 I-II-III, 창은 AAA, 플러그보드는 비운 채로 A를 입력합니다. 2. 같은 A를 다시 입력합니다. 3. 이제 플러그보드에 <code>AB</code>를 넣고 다시 비교합니다.
+      </div>
+      <div class="button-row">
+        <button id="enigma-run" class="button primary" type="button">암호화 / 복호화</button>
+              <button class="button ghost" type="button" data-reuse="enigma-output enigma-input">결과를 입력칸에 넣기</button>
+        <button id="enigma-example" class="button ghost" type="button">예시 불러오기</button>
+        <button id="enigma-reset" class="button secondary" type="button">창 위치 초기화</button>
+      </div>
+      <div class="result-block">
+        <h3>출력</h3>
+        <p id="enigma-output" class="mono-output"></p>
+      </div>
+      <div class="rotor-state" hidden>
+        <span class="rotor-chip" id="enigma-window-left">A</span>
+        <span class="rotor-chip" id="enigma-window-middle">A</span>
+        <span class="rotor-chip" id="enigma-window-right">A</span>
+      </div>
+      <div class="result-block">
+        <h3>현재 설정 뜻</h3>
+        <p id="enigma-setting-meaning" class="helper-text"></p>
+      </div>
+      <div class="popup-cta-inline" hidden>
+        <button class="button ghost visual-open" type="button" data-open-modal="modal-enigma">한 글자 경로 크게 보기</button>
+      </div>
+      <div class="result-block">
+        <h3>앞 12글자 추적</h3>
+        <div id="enigma-trace" class="trace-table"></div>
+      </div>
+      <p id="enigma-message" class="helper-text"></p>
+    </div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>애니그마는 키보드, 플러그보드, 세 개의 로터, 반사판, 램프판으로 이루어진 전기-기계식 암호기였습니다.
       많은 온라인 애니그마 시뮬레이터처럼 이 페이지도 로터 순서, 시작 위치, 플러그보드 쌍을 바꾸어 실험할 수 있게 만들었습니다.
-      핵심은 "배선이 다른 부품을 어떤 순서로 꽂았는가"와 "지금 부품이 어느 각도에 놓여 있는가"입니다.
-    </p>
-  </div>
-  <div class="lab-grid enigma-grid focus-grid">
-    <article class="panel theory-panel">
+      핵심은 "배선이 다른 부품을 어떤 순서로 꽂았는가"와 "지금 부품이 어느 각도에 놓여 있는가"입니다.</p>
       <h3>애니그마를 처음 볼 때 꼭 알아둘 말</h3>
       <div class="component-strip vertical-strip">
         <div class="component-card"><span>입력</span><strong>Keyboard</strong></div>
@@ -329,153 +410,27 @@
       </div>
       <div class="popup-cta-block">
         <h3>장치 시각화는 크게 보기</h3>
-        <p class="helper-text">실습은 오른쪽 시뮬레이터에서 진행하고, 로터의 회전과 전류 경로는 팝업에서 크게 관찰하세요.</p>
+        <p class="helper-text">로터의 회전과 전류 경로는 팝업에서 크게 관찰하세요.</p>
         <button class="button secondary visual-open" type="button" data-open-modal="modal-enigma">애니그마 시각화 열기</button>
       </div>
       <div class="concept-callout warning">
         <strong>중요:</strong> 실제 애니그마 해독에 쓰인 것은 추상적 튜링 머신 자체가 아니라,
         튜링이 설계에 기여한 <em>봄브(Bombe)</em>라는 탐색 기계였습니다.
       </div>
-    </article>
-    <article class="panel lab-panel">
-      <div class="triple-grid">
-        <label>왼쪽 로터
-          <select id="enigma-left-rotor">
-            <option value="I">I</option>
-            <option value="II">II</option>
-            <option value="III">III</option>
-            <option value="IV">IV</option>
-            <option value="V">V</option>
-          </select>
-        </label>
-        <label>가운데 로터
-          <select id="enigma-middle-rotor">
-            <option value="I">I</option>
-            <option value="II" selected>II</option>
-            <option value="III">III</option>
-            <option value="IV">IV</option>
-            <option value="V">V</option>
-          </select>
-        </label>
-        <label>오른쪽 로터
-          <select id="enigma-right-rotor">
-            <option value="I">I</option>
-            <option value="II">II</option>
-            <option value="III" selected>III</option>
-            <option value="IV">IV</option>
-            <option value="V">V</option>
-          </select>
-        </label>
-      </div>
-      <div class="triple-grid">
-        <label>왼쪽 창
-          <input id="enigma-left-position" type="text" maxlength="1" value="A">
-        </label>
-        <label>가운데 창
-          <input id="enigma-middle-position" type="text" maxlength="1" value="A">
-        </label>
-        <label>오른쪽 창
-          <input id="enigma-right-position" type="text" maxlength="1" value="A">
-        </label>
-      </div>
-      <label for="enigma-plugboard">플러그보드 쌍 (예: AB CD EF)</label>
-      <input id="enigma-plugboard" type="text" value="">
-      <label for="enigma-input">입력 문자열</label>
-      <textarea id="enigma-input" rows="4">ENIGMA HELPS TEACH WHY COMPUTERS WERE BUILT</textarea>
-      <p class="helper-text">많은 온라인 애니그마 시뮬레이터처럼 이 수업용 시뮬레이터도 로터 순서, 시작 위치(창), 플러그보드 쌍을 바꾸며 실험할 수 있습니다. 먼저 A 한 글자만 넣고, 이어서 A를 두 번 넣어 결과가 왜 달라지는지 관찰해 보세요.</p>
-      <div class="triple-grid">
-        <article class="compare-card">
-          <strong>로터 I~V</strong>
-          <p>서로 다른 내부 배선을 가진 로터 종류입니다. 로터 순서를 바꾸면 같은 입력도 다른 길로 지나갑니다.</p>
-        </article>
-        <article class="compare-card">
-          <strong>창</strong>
-          <p>각 로터가 지금 어느 글자를 위에 보이게 두고 시작하는지 나타냅니다. 시작 위치를 바꾸면 같은 로터라도 다른 출력이 나옵니다.</p>
-        </article>
-        <article class="compare-card">
-          <strong>플러그보드 쌍</strong>
-          <p><code>AB</code>는 A와 B를 서로 바꾸라는 뜻입니다. 빈칸은 아무 글자도 미리 바꾸지 않는다는 뜻입니다.</p>
-        </article>
-      </div>
-      <div class="concept-callout">
-        <strong>실험 순서:</strong> 1. 로터는 I-II-III, 창은 AAA, 플러그보드는 비운 채로 A를 입력합니다. 2. 같은 A를 다시 입력합니다. 3. 이제 플러그보드에 <code>AB</code>를 넣고 다시 비교합니다.
-      </div>
-      <div class="button-row">
-        <button id="enigma-run" class="button primary" type="button">암호화 / 복호화</button>
-              <button class="button ghost" type="button" data-reuse="enigma-output enigma-input">결과를 입력칸에 넣기</button>
-        <button id="enigma-example" class="button ghost" type="button">예시 불러오기</button>
-        <button id="enigma-reset" class="button secondary" type="button">창 위치 초기화</button>
-      </div>
-      <div class="result-block">
-        <h3>출력</h3>
-        <p id="enigma-output" class="mono-output"></p>
-      </div>
-      <div class="rotor-state">
-        <span class="rotor-chip" id="enigma-window-left">A</span>
-        <span class="rotor-chip" id="enigma-window-middle">A</span>
-        <span class="rotor-chip" id="enigma-window-right">A</span>
-      </div>
-      <div class="result-block">
-        <h3>현재 설정 뜻</h3>
-        <p id="enigma-setting-meaning" class="helper-text"></p>
-      </div>
-      <div class="popup-cta-inline">
-        <button class="button ghost visual-open" type="button" data-open-modal="modal-enigma">한 글자 경로 크게 보기</button>
-      </div>
-      <div class="result-block">
-        <h3>앞 12글자 추적</h3>
-        <div id="enigma-trace" class="trace-table"></div>
-      </div>
-      <p id="enigma-message" class="helper-text"></p>
-    </article>
-  </div>
+    </details>
 </section>
 
-      <section id="bombe" class="lab-section fade-up">
-  <div class="section-heading">
-    <p class="section-kicker">5. 기계적 탐색</p>
-    <h2>봄브: 정답을 바로 찾기보다, 말이 안 되는 후보를 빨리 지운다</h2>
-    <p>
-      봄브는 "암호문을 한 번에 풀어 주는 마법 상자"가 아니었습니다.
-      먼저 사람이 원문 어딘가에 있었을 법한 단어를 짐작하고, 봄브는 그 가설과 맞지 않는 로터 설정들을 엄청난 속도로 탈락시켰습니다.
-      즉, 봄브의 핵심은 정답 찍기가 아니라 빠른 모순 검사였습니다.
-    </p>
-  </div>
-  <div class="lab-grid focus-grid">
-    <article class="panel theory-panel">
-      <h3>암호학 지식이 없어도 이렇게 이해하면 된다</h3>
-      <div class="detail-stack">
-        <div class="compare-card">
-          <strong>1. 크립(crib)은 "이 단어가 있었을 것 같다"는 추정이다</strong>
-          <p>예를 들어 암호문 어딘가에 <code>WORLD</code>가 있었을 것 같다고 짐작합니다. 이 짐작이 봄브 탐색의 출발점입니다.</p>
-        </div>
-        <div class="compare-card">
-          <strong>2. offset은 그 단어를 몇 칸 옮겨 겹쳤는지 뜻한다</strong>
-          <p>크립을 암호문 밑에 한 칸씩 옮겨 놓으며 비교합니다. <code>offset 3</code>은 세 칸 옮겨 겹쳐 보았다는 뜻입니다.</p>
-        </div>
-        <div class="compare-card">
-          <strong>3. 애니그마는 글자를 자기 자신으로 보내지 못한다</strong>
-          <p>겹쳐 놓았을 때 같은 칸에서 <code>W</code>와 <code>W</code>처럼 같은 글자가 만나면 그 정렬은 즉시 모순입니다. 봄브는 이런 모순을 빠르게 찾아 버렸습니다.</p>
-        </div>
-        <div class="compare-card">
-          <strong>4. candidate는 정답이 아니라 "아직 탈락하지 않음"이다</strong>
-          <p>초록 후보는 맞을 수도 있고 틀릴 수도 있습니다. 단지 지금 단계까지는 모순이 발견되지 않았다는 뜻입니다.</p>
-        </div>
-        <div class="compare-card">
-          <strong>5. 이 수업용 시뮬레이터는 핵심 아이디어만 단순화해 보여 준다</strong>
-          <p>실제 봄브는 훨씬 복잡한 회로와 메뉴를 사용했습니다. 여기서는 학생이 이해하기 쉬운 "겹쳐 보기와 모순 검사" 부분을 중심으로 다룹니다.</p>
-        </div>
+      <section id="bombe" class="lab-section">
+<h2>봄브 <small>정답을 바로 찾기보다, 말이 안 되는 후보를 빨리 지운다</small></h2>
+<div class="stage">
+<div class="two-in"><div class="field"><label for="bombe-ciphertext">암호문</label><textarea id="bombe-ciphertext" rows="1">ILBDA AMTAZ BERNM X</textarea></div><div class="field"><label for="bombe-crib">추정 평문 조각(crib)</label><input id="bombe-crib" type="text" value="WORLD"></div></div>
+<div id="slide"></div><div class="row center"><button type="button" class="button big" id="slide-left">◀ 왼쪽으로</button><span id="offset-now"></span><button type="button" class="button big" id="slide-right">오른쪽으로 ▶</button></div><p id="verdict" aria-live="polite"></p>
+<div class="button-row">
+        <button id="bombe-run" class="button primary" type="button">탐색 실행</button>
+        <button id="bombe-example" class="button ghost" type="button">예시 불러오기</button>
       </div>
-      <div class="popup-cta-block">
-        <h3>장치 시각화는 크게 보기</h3>
-        <p class="helper-text">크립 정렬 실험은 오른쪽에서 하고, 실제 드럼이 어떻게 회전하며 후보를 걸러 내는지는 팝업에서 크게 확인하세요.</p>
-        <button class="button secondary visual-open" type="button" data-open-modal="modal-bombe">봄브 시각화 열기</button>
-      </div>
-      <div class="concept-callout warning">
-        <strong>중요:</strong> 봄브는 추상적인 수학 공식 한 줄이 아니라, 회전 드럼과 전기 회로로 가능한 설정을 매우 빠르게 검사하는 전기-기계식 해독 장치였습니다.
-      </div>
-    </article>
-    <article class="panel lab-panel">
+</div>
+<div class="panel lab-panel">
       <div class="triple-grid">
         <label>왼쪽 로터
           <select id="bombe-left-rotor">
@@ -505,15 +460,12 @@
           </select>
         </label>
       </div>
-      <label for="bombe-ciphertext">암호문</label>
-      <textarea id="bombe-ciphertext" rows="4">ILBDA AMTAZ BERNM X</textarea>
-      <label for="bombe-crib">추정 평문 조각(crib)</label>
-      <input id="bombe-crib" type="text" value="WORLD">
+      
+      
+      
+      
       <p class="helper-text">예시에서는 "원문 어딘가에 WORLD가 있었을 것"이라고 가정합니다. 실행하면 WORLD를 암호문 밑에 한 칸씩 옮겨 놓으며, 어디서 즉시 모순이 생기는지 볼 수 있습니다.</p>
-      <div class="button-row">
-        <button id="bombe-run" class="button primary" type="button">탐색 실행</button>
-        <button id="bombe-example" class="button ghost" type="button">예시 불러오기</button>
-      </div>
+      
       <div class="popup-cta-inline">
         <button class="button ghost visual-open" type="button" data-open-modal="modal-bombe">정렬 과정 크게 보기</button>
       </div>
@@ -538,22 +490,100 @@
         <h3>아직 탈락하지 않은 후보</h3>
         <div id="bombe-candidates" class="candidate-list"></div>
       </div>
-    </article>
-  </div>
+    </div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>봄브는 "암호문을 한 번에 풀어 주는 마법 상자"가 아니었습니다.
+      먼저 사람이 원문 어딘가에 있었을 법한 단어를 짐작하고, 봄브는 그 가설과 맞지 않는 로터 설정들을 엄청난 속도로 탈락시켰습니다.
+      즉, 봄브의 핵심은 정답 찍기가 아니라 빠른 모순 검사였습니다.</p>
+      <h3>암호학 지식이 없어도 이렇게 이해하면 된다</h3>
+      <div class="detail-stack">
+        <div class="compare-card">
+          <strong>1. 크립(crib)은 "이 단어가 있었을 것 같다"는 추정이다</strong>
+          <p>예를 들어 암호문 어딘가에 <code>WORLD</code>가 있었을 것 같다고 짐작합니다. 이 짐작이 봄브 탐색의 출발점입니다.</p>
+        </div>
+        <div class="compare-card">
+          <strong>2. offset은 그 단어를 몇 칸 옮겨 겹쳤는지 뜻한다</strong>
+          <p>크립을 암호문 밑에 한 칸씩 옮겨 놓으며 비교합니다. <code>offset 3</code>은 세 칸 옮겨 겹쳐 보았다는 뜻입니다.</p>
+        </div>
+        <div class="compare-card">
+          <strong>3. 애니그마는 글자를 자기 자신으로 보내지 못한다</strong>
+          <p>겹쳐 놓았을 때 같은 칸에서 <code>W</code>와 <code>W</code>처럼 같은 글자가 만나면 그 정렬은 즉시 모순입니다. 봄브는 이런 모순을 빠르게 찾아 버렸습니다.</p>
+        </div>
+        <div class="compare-card">
+          <strong>4. candidate는 정답이 아니라 "아직 탈락하지 않음"이다</strong>
+          <p>초록 후보는 맞을 수도 있고 틀릴 수도 있습니다. 단지 지금 단계까지는 모순이 발견되지 않았다는 뜻입니다.</p>
+        </div>
+        <div class="compare-card">
+          <strong>5. 이 수업용 시뮬레이터는 핵심 아이디어만 단순화해 보여 준다</strong>
+          <p>실제 봄브는 훨씬 복잡한 회로와 메뉴를 사용했습니다. 여기서는 학생이 이해하기 쉬운 "겹쳐 보기와 모순 검사" 부분을 중심으로 다룹니다.</p>
+        </div>
+      </div>
+      <div class="popup-cta-block">
+        <h3>장치 시각화는 크게 보기</h3>
+        <p class="helper-text">실제 드럼이 어떻게 회전하며 후보를 걸러 내는지는 팝업에서 크게 확인하세요.</p>
+        <button class="button secondary visual-open" type="button" data-open-modal="modal-bombe">봄브 시각화 열기</button>
+      </div>
+      <div class="concept-callout warning">
+        <strong>중요:</strong> 봄브는 추상적인 수학 공식 한 줄이 아니라, 회전 드럼과 전기 회로로 가능한 설정을 매우 빠르게 검사하는 전기-기계식 해독 장치였습니다.
+      </div>
+    </details>
 </section>
 
-      <section id="turing-machine" class="lab-section fade-up">
-  <div class="section-heading">
-    <p class="section-kicker">6. 규칙 기계</p>
-    <h2>튜링 머신: 계산이란 "읽고, 규칙대로 바꾸고, 움직이는 일"임을 보여 준다</h2>
-    <p>
-      튜링 머신은 실제 애니그마를 돌린 기계라기보다, 계산이라는 생각을 가장 단순하게 보여 주는 모형입니다.
+      <section id="turing-machine" class="lab-section">
+<h2>튜링 머신 <small>계산이란 "읽고, 규칙대로 바꾸고, 움직이는 일"임을 보여 준다</small></h2>
+<div class="stage">
+<div class="two-in"><div class="inline-controls">
+        <label for="tm-preset">예제 머신</label>
+        <select id="tm-preset">
+          <option value="selfMapCheck">자기 자신 금지 검사</option>
+          <option value="unaryIncrement">단항 +1</option>
+          <option value="binaryIncrement">이진수 +1</option>
+          <option value="eraseToBlank">모두 지우기</option>
+        </select>
+      </div><div class="field"><label for="tm-input">초기 테이프</label><input id="tm-input" type="text" value="A#A"></div></div>
+<div class="status-row">
+        <div class="status-pill">상태 <strong id="tm-state">scan</strong></div>
+        <div class="status-pill">헤드 <strong id="tm-head">0</strong></div>
+        <div class="status-pill">단계 <strong id="tm-steps">0</strong></div>
+      </div>
+<div class="result-block">
+        <h3>테이프</h3>
+        <div id="tm-tape" class="tape"></div>
+      </div>
+<p id="tm-say" aria-live="polite"></p>
+<div class="button-row">
+        <button id="tm-load" class="button secondary" type="button">머신 불러오기</button>
+        <button id="tm-step" class="button primary" type="button">한 단계</button>
+        <button id="tm-burst" class="button ghost" type="button">10단계 실행</button>
+        <button id="tm-reset" class="button ghost" type="button">리셋</button>
+      </div>
+<div class="result-block">
+        <h3>전이 규칙</h3>
+        <div id="tm-table" class="trace-table"></div>
+      </div>
+</div>
+<div class="panel lab-panel">
+      
+      
+      
+      <p class="helper-text">입력 <code>A#A</code>는 "암호문 글자 A"와 "가정한 평문 글자 A"가 같은 위치에서 만났다는 뜻입니다. 먼저 <code>A#A</code>를 돌려 모순이 생기는지 보고, 다음에는 <code>A#B</code>로 바꿔 비교해 보세요.</p>
+      
+      <div class="popup-cta-inline">
+        <button class="button ghost visual-open" type="button" data-open-modal="modal-tm">헤드와 테이프 크게 보기</button>
+      </div>
+      <div class="concept-callout">
+        <strong>표 읽는 법:</strong> 전이 규칙 표의 각 행은 "현재 상태에서 이 기호를 읽으면 무엇을 쓰고, 어느 쪽으로 움직이며, 다음에는 어떤 상태가 되는가"를 뜻합니다.
+      </div>
+      
+      
+      
+      <div class="result-block">
+        <h3>최근 동작</h3>
+        <p id="tm-log" class="helper-text"></p>
+      </div>
+    </div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>튜링 머신은 실제 애니그마를 돌린 기계라기보다, 계산이라는 생각을 가장 단순하게 보여 주는 모형입니다.
       긴 테이프를 읽고, 현재 상태를 기억하고, 규칙표에 따라 쓰고 움직입니다.
-      여기서는 애니그마 해독에서 중요했던 "같은 글자 금지" 생각을 아주 작은 계산 절차로 체험합니다.
-    </p>
-  </div>
-  <div class="lab-grid focus-grid">
-    <article class="panel theory-panel">
+      여기서는 애니그마 해독에서 중요했던 "같은 글자 금지" 생각을 아주 작은 계산 절차로 체험합니다.</p>
       <h3>튜링 머신을 처음 볼 때 필요한 네 가지</h3>
       <div class="detail-stack">
         <div class="compare-card">
@@ -579,71 +609,63 @@
       </div>
       <div class="popup-cta-block">
         <h3>장치 시각화는 크게 보기</h3>
-        <p class="helper-text">단계 실행은 오른쪽에서 하고, 헤드 이동과 상태 변화는 팝업에서 크게 보며 따라가세요.</p>
+        <p class="helper-text">헤드 이동과 상태 변화는 팝업에서 크게 보며 따라가세요.</p>
         <button class="button secondary visual-open" type="button" data-open-modal="modal-tm">튜링 머신 시각화 열기</button>
       </div>
       <div class="concept-callout warning">
         <strong>정리:</strong> "튜링 머신으로 애니그마를 직접 돌렸다"기보다,
         애니그마 해독에 필요한 규칙 검사가 어떻게 절차로 표현될 수 있는지를 튜링 머신으로 체험한다고 이해하면 정확합니다.
       </div>
-    </article>
-    <article class="panel lab-panel">
-      <div class="inline-controls">
-        <label for="tm-preset">예제 머신</label>
-        <select id="tm-preset">
-          <option value="selfMapCheck">자기 자신 금지 검사</option>
-          <option value="unaryIncrement">단항 +1</option>
-          <option value="binaryIncrement">이진수 +1</option>
-          <option value="eraseToBlank">모두 지우기</option>
-        </select>
-      </div>
-      <label for="tm-input">초기 테이프</label>
-      <input id="tm-input" type="text" value="A#A">
-      <p class="helper-text">입력 <code>A#A</code>는 "암호문 글자 A"와 "가정한 평문 글자 A"가 같은 위치에서 만났다는 뜻입니다. 먼저 <code>A#A</code>를 돌려 모순이 생기는지 보고, 다음에는 <code>A#B</code>로 바꿔 비교해 보세요.</p>
-      <div class="button-row">
-        <button id="tm-load" class="button secondary" type="button">머신 불러오기</button>
-        <button id="tm-step" class="button primary" type="button">한 단계</button>
-        <button id="tm-burst" class="button ghost" type="button">10단계 실행</button>
-        <button id="tm-reset" class="button ghost" type="button">리셋</button>
-      </div>
-      <div class="popup-cta-inline">
-        <button class="button ghost visual-open" type="button" data-open-modal="modal-tm">헤드와 테이프 크게 보기</button>
-      </div>
-      <div class="concept-callout">
-        <strong>표 읽는 법:</strong> 전이 규칙 표의 각 행은 "현재 상태에서 이 기호를 읽으면 무엇을 쓰고, 어느 쪽으로 움직이며, 다음에는 어떤 상태가 되는가"를 뜻합니다.
-      </div>
-      <div class="status-row">
-        <div class="status-pill">상태 <strong id="tm-state">scan</strong></div>
-        <div class="status-pill">헤드 <strong id="tm-head">0</strong></div>
-        <div class="status-pill">단계 <strong id="tm-steps">0</strong></div>
-      </div>
-      <div class="result-block">
-        <h3>테이프</h3>
-        <div id="tm-tape" class="tape"></div>
-      </div>
-      <div class="result-block">
-        <h3>전이 규칙</h3>
-        <div id="tm-table" class="trace-table"></div>
-      </div>
-      <div class="result-block">
-        <h3>최근 동작</h3>
-        <p id="tm-log" class="helper-text"></p>
-      </div>
-    </article>
-  </div>
+    </details>
 </section>
 
-      <section id="computer-io" class="lab-section fade-up">
-  <div class="section-heading">
-    <p class="section-kicker">7. 컴퓨터의 기본 구조</p>
-    <h2>CPU, 레지스터, 메모리, 표준입출력</h2>
-    <p>
-      이제 암호를 계산하는 기계를 조금 더 현대적인 컴퓨터에 가깝게 봅니다.
-      입력이 들어오고, CPU가 메모리에서 명령을 읽고, 레지스터에 잠깐 저장하며 계산하고, 마지막에 출력으로 내보내는 흐름을 따라가 보세요.
-    </p>
-  </div>
-  <div class="lab-grid architecture-grid">
-    <article class="panel theory-panel">
+      <section id="computer-io" class="lab-section">
+<h2>CPU와 입출력 <small>레지스터, 메모리, 표준입출력</small></h2>
+<div class="stage">
+<div class="inline-controls">
+        <label for="vn-preset">예시 프로그램</label>
+        <select id="vn-preset">
+          <option value="sum">두 수 더하기</option>
+          <option value="countdown">카운트다운 출력</option>
+        </select>
+      </div>
+<div class="architecture-visual" id="vn-diagram">
+        <div class="arch-box" data-unit="input">표준입력</div>
+        <div class="arch-box" data-unit="memory">메모리</div>
+        <div class="arch-box" data-unit="control">제어장치</div>
+        <div class="arch-box" data-unit="alu">ALU / 레지스터</div>
+        <div class="arch-box" data-unit="output">표준출력</div>
+      </div>
+<div class="two"><div class="side"><div class="result-block">
+        <h3>메모리</h3>
+        <div id="vn-memory" class="memory-grid"></div>
+      </div></div><div class="side"><div class="status-row">
+        <div class="status-pill">PC <strong id="vn-pc">0</strong></div>
+        <div class="status-pill">ACC <strong id="vn-acc">0</strong></div>
+        <div class="status-pill">IR <strong id="vn-ir">-</strong></div>
+        <div class="status-pill">단계 <strong id="vn-phase-name">fetch</strong></div>
+      </div><div class="button-row">
+        <button id="vn-load" class="button secondary" type="button">프로그램 적재</button>
+        <button id="vn-phase" class="button primary big" type="button">다음 단계</button>
+        <button id="vn-cycle" class="button ghost" type="button">한 사이클 실행</button>
+        <button id="vn-reset" class="button ghost" type="button">리셋</button>
+      </div><div class="result-block">
+        <h3>출력 / 로그</h3>
+        <p id="vn-output" class="helper-text"></p>
+      </div></div></div>
+</div>
+<div class="panel lab-panel">
+      
+      <label for="vn-program">메모리에 올린 작은 프로그램</label>
+      <textarea id="vn-program" rows="10"></textarea>
+      
+      
+      
+      
+      
+    </div>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>이제 암호를 계산하는 기계를 조금 더 현대적인 컴퓨터에 가깝게 봅니다.
+      입력이 들어오고, CPU가 메모리에서 명령을 읽고, 레지스터에 잠깐 저장하며 계산하고, 마지막에 출력으로 내보내는 흐름을 따라가 보세요.</p>
       <h3>컴퓨터가 일하는 기본 흐름</h3>
       <div class="detail-stack">
         <div class="compare-card">
@@ -663,7 +685,7 @@
           <p>프로그램이 계산 결과를 바깥으로 내보내는 통로입니다. 화면에 숫자가 찍히는 것도 그 예입니다.</p>
         </div>
       </div>
-      <div class="machine-card">
+      <div class="machine-card" hidden>
         <div class="machine-head">하드웨어 그림</div>
         <div class="machine-figure computer-machine">
           <div class="computer-terminal" id="computer-chip-input"><span>입력</span><strong id="computer-hw-input">stdin</strong></div>
@@ -679,46 +701,7 @@
       <div class="concept-callout">
         <strong>해 보기:</strong> 한 단계씩 실행하면서 지금 메모리, 제어장치, ALU, 출력 중 어디가 강조되는지 같이 보세요.
       </div>
-    </article>
-    <article class="panel lab-panel">
-      <div class="inline-controls">
-        <label for="vn-preset">예시 프로그램</label>
-        <select id="vn-preset">
-          <option value="sum">두 수 더하기</option>
-          <option value="countdown">카운트다운 출력</option>
-        </select>
-      </div>
-      <label for="vn-program">메모리에 올린 작은 프로그램</label>
-      <textarea id="vn-program" rows="10"></textarea>
-      <div class="button-row">
-        <button id="vn-load" class="button secondary" type="button">프로그램 적재</button>
-        <button id="vn-phase" class="button primary" type="button">다음 단계</button>
-        <button id="vn-cycle" class="button ghost" type="button">한 사이클 실행</button>
-        <button id="vn-reset" class="button ghost" type="button">리셋</button>
-      </div>
-      <div class="status-row">
-        <div class="status-pill">PC <strong id="vn-pc">0</strong></div>
-        <div class="status-pill">ACC <strong id="vn-acc">0</strong></div>
-        <div class="status-pill">IR <strong id="vn-ir">-</strong></div>
-        <div class="status-pill">단계 <strong id="vn-phase-name">fetch</strong></div>
-      </div>
-      <div class="architecture-visual" id="vn-diagram">
-        <div class="arch-box" data-unit="input">표준입력</div>
-        <div class="arch-box" data-unit="memory">메모리</div>
-        <div class="arch-box" data-unit="control">제어장치</div>
-        <div class="arch-box" data-unit="alu">ALU / 레지스터</div>
-        <div class="arch-box" data-unit="output">표준출력</div>
-      </div>
-      <div class="result-block">
-        <h3>메모리</h3>
-        <div id="vn-memory" class="memory-grid"></div>
-      </div>
-      <div class="result-block">
-        <h3>출력 / 로그</h3>
-        <p id="vn-output" class="helper-text"></p>
-      </div>
-    </article>
-  </div>
+    </details>
 </section>
     </main>
   </div>

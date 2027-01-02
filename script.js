@@ -395,6 +395,7 @@ function renderFrequencyChart(target, text) {
     const fill = document.createElement("div");
     fill.className = "freq-fill";
     fill.style.width = `${Math.max(ratio, 2)}%`;
+    fill.style.setProperty("--h", `${Math.max(ratio * 4, 2)}%`);
     bar.appendChild(fill);
     const value = document.createElement("span");
     value.textContent = `${count} (${ratio.toFixed(1)}%)`;
