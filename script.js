@@ -1590,7 +1590,7 @@ function updateBombe() {
     "#bombe-note",
     result.truncated
       ? "검색량이 커서 앞부분 정렬만 먼저 검사했습니다. 더 짧은 암호문이나 크립으로 다시 시도해 보세요."
-      : `${impossible.length}개 정렬은 "같은 글자는 자기 자신으로 암호화될 수 없다"는 규칙만으로 즉시 탈락했습니다. candidate는 정답이 아니라 아직 탈락하지 않았다는 뜻입니다.`
+      : `${impossible.length}개 정렬은 "같은 글자는 자기 자신으로 암호화될 수 없다"는 규칙만으로 즉시 탈락했습니다. candidate로 표시한 정렬은 아직 탈락하지 않은 것입니다.`
   );
 
   alignTarget.innerHTML = "";

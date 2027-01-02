@@ -13,7 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318263a'/%3E%3Ccircle cx='12' cy='16' r='5' fill='none' stroke='%23ffd88a' stroke-width='3'/%3E%3Cpath d='M17 16h10M23 16v5M27 16v4' stroke='%23ffd88a' stroke-width='3' fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=0102c">
   <link rel="stylesheet" href="lab.css?v=0102c">
-  <script src="script.js?v=0102c" defer></script>
+  <script src="script.js?v=0102d" defer></script>
   <script src="lab.js?v=0102c" defer></script>
 </head>
 <body>
@@ -281,7 +281,7 @@
 </div>
       <div class="concept-callout">
         <strong>천천히 볼 점:</strong> 비제네르는 사실 "시저 암호 여러 개를 번갈아 쓰는 장치"처럼 생각하면 이해가 쉬워집니다.
-        한 줄 전체가 아니라, 각 칸이 자기 키 글자만큼 따로 움직인다고 보면 됩니다.
+        각 칸이 자기 키 글자만큼 따로 움직입니다.
       </div>
     </details>
 </section>
@@ -389,7 +389,7 @@
       <div class="detail-stack">
         <div class="compare-card">
           <strong>1. 로터 I~V는 서로 다른 부품이다</strong>
-          <p>로터 번호는 단순한 번호표가 아니라, 내부 배선이 서로 다른 원판 종류를 뜻합니다. I, II, III, IV, V는 모양이 다른 배선판 5개라고 생각하면 됩니다.</p>
+          <p>로터 번호는 원판의 종류입니다. 종류마다 안쪽 배선이 다릅니다. I, II, III, IV, V는 배선이 서로 다른 원판 5개라고 생각하면 됩니다.</p>
         </div>
         <div class="compare-card">
           <strong>2. 창 글자는 로터의 시작 각도다</strong>
@@ -414,14 +414,14 @@
         <button class="button secondary visual-open" type="button" data-open-modal="modal-enigma">에니그마 시각화 열기</button>
       </div>
       <div class="concept-callout warning">
-        <strong>중요:</strong> 실제 에니그마 해독에 쓰인 것은 추상적 튜링 머신 자체가 아니라,
-        튜링이 설계에 기여한 <em>봄브(Bombe)</em>라는 탐색 기계였습니다.
+        <strong>중요:</strong> 실제 에니그마를 해독할 때는 튜링이 설계에 기여한 <em>봄브(Bombe)</em>라는 탐색 기계를 썼습니다.
+        튜링 머신은 튜링이 1936년 논문에서 생각해 낸 계산 모형으로, 봄브와는 다른 것입니다.
       </div>
     </details>
 </section>
 
       <section id="bombe" class="lab-section">
-<h2>봄브 <small>정답을 바로 찾기보다, 말이 안 되는 후보를 빨리 지운다</small></h2>
+<h2>봄브 <small>말이 안 되는 후보를 빨리 지운다</small></h2>
 <div class="stage">
 <div class="two-in"><div class="field"><label for="bombe-ciphertext">암호문</label><textarea id="bombe-ciphertext" rows="1">ILBDA AMTAZ BERNM X</textarea></div><div class="field"><label for="bombe-crib">추정 평문 조각(crib)</label><input id="bombe-crib" type="text" value="WORLD"></div></div>
 <div id="slide"></div><div class="row center"><button type="button" class="button big" id="slide-left">◀ 왼쪽으로</button><span id="offset-now"></span><button type="button" class="button big" id="slide-right">오른쪽으로 ▶</button></div><p id="verdict" aria-live="polite"></p>
@@ -491,14 +491,14 @@
         <div id="bombe-candidates" class="candidate-list"></div>
       </div>
     </div>
-<details class="about"><summary>원리와 실물 알아보기</summary><p>봄브는 "암호문을 한 번에 풀어 주는 마법 상자"가 아니었습니다.
-      먼저 사람이 원문 어딘가에 있었을 법한 단어를 짐작하고, 봄브는 그 가설과 맞지 않는 로터 설정들을 엄청난 속도로 탈락시켰습니다.
-      즉, 봄브의 핵심은 정답 찍기가 아니라 빠른 모순 검사였습니다.</p>
+<details class="about"><summary>원리와 실물 알아보기</summary><p>먼저 사람이 원문 어딘가에 있었을 법한 단어를 짐작했습니다.
+      그러면 봄브가 그 짐작과 맞지 않는 로터 설정을 아주 빠르게 탈락시켰습니다.
+      즉, 봄브는 모순을 빨리 찾아내는 기계였습니다.</p>
       <h3>암호학 지식이 없어도 이렇게 이해하면 된다</h3>
       <div class="detail-stack">
         <div class="compare-card">
           <strong>1. 크립(crib)은 "이 단어가 있었을 것 같다"는 추정이다</strong>
-          <p>예를 들어 암호문 어딘가에 <code>WORLD</code>가 있었을 것 같다고 짐작합니다. 이 짐작이 봄브 탐색의 출발점입니다.</p>
+          <p>예를 들어 암호문 어딘가에 <code>WORLD</code>가 있었을 것 같다고 짐작합니다. 봄브는 이 짐작에서 탐색을 시작합니다.</p>
         </div>
         <div class="compare-card">
           <strong>2. offset은 그 단어를 몇 칸 옮겨 겹쳤는지 뜻한다</strong>
@@ -509,7 +509,7 @@
           <p>겹쳐 놓았을 때 같은 칸에서 <code>W</code>와 <code>W</code>처럼 같은 글자가 만나면 그 정렬은 즉시 모순입니다. 봄브는 이런 모순을 빠르게 찾아 버렸습니다.</p>
         </div>
         <div class="compare-card">
-          <strong>4. candidate는 정답이 아니라 "아직 탈락하지 않음"이다</strong>
+          <strong>4. 후보(candidate)는 아직 탈락하지 않은 정렬이다</strong>
           <p>초록 후보는 맞을 수도 있고 틀릴 수도 있습니다. 단지 지금 단계까지는 모순이 발견되지 않았다는 뜻입니다.</p>
         </div>
         <div class="compare-card">
@@ -523,7 +523,7 @@
         <button class="button secondary visual-open" type="button" data-open-modal="modal-bombe">봄브 시각화 열기</button>
       </div>
       <div class="concept-callout warning">
-        <strong>중요:</strong> 봄브는 추상적인 수학 공식 한 줄이 아니라, 회전 드럼과 전기 회로로 가능한 설정을 매우 빠르게 검사하는 전기-기계식 해독 장치였습니다.
+        <strong>중요:</strong> 봄브는 회전 드럼과 전기 회로로 가능한 설정을 매우 빠르게 검사하는 전기-기계식 해독 장치였습니다.
       </div>
     </details>
 </section>
@@ -584,7 +584,7 @@
 <details class="about"><summary>원리와 실물 알아보기</summary><p>튜링 머신은 실제 에니그마를 돌린 기계라기보다, 계산이라는 생각을 가장 단순하게 보여 주는 모형입니다.
       긴 테이프를 읽고, 현재 상태를 기억하고, 규칙표에 따라 쓰고 움직입니다.
       여기서는 에니그마 해독에서 중요했던 "같은 글자 금지" 생각을 아주 작은 계산 절차로 체험합니다.</p>
-      <h3>튜링 머신을 처음 볼 때 필요한 네 가지</h3>
+      <h3>튜링 머신을 처음 볼 때 알아 둘 것</h3>
       <div class="detail-stack">
         <div class="compare-card">
           <strong>1. 테이프는 길게 이어진 메모리다</strong>
